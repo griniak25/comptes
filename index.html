@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#1f3a4d">
+<meta name="theme-color" content="#1b2b50">
+<meta name="version" content="v5">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,11 +16,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="nunito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script src="saison.js"></script>
 </head>
 <body>
 
 <main class="accueil" id="porte" hidden>
+  <div class="duo" aria-hidden="true"><span>L</span><span>A</span></div>
   <h1>Nos comptes</h1>
   <p>À faire une seule fois sur ce téléphone.</p>
   <div class="astuce-installation" id="installation" hidden>
@@ -50,6 +54,7 @@
       <span class="solde-titre" id="soldeTitre">Chargement…</span>
       <button class="qui" id="changer" type="button"></button>
     </div>
+    <div class="duo" aria-hidden="true"><span>L</span><span>A</span></div>
     <div class="solde-bas">
       <span class="montant-du" id="soldeMontant">…</span>
       <span class="sens" id="soldeSens"></span>
@@ -112,7 +117,7 @@
 
   <section class="bloc">
     <h2 id="titreListe" hidden>Dernières dépenses</h2>
-    <p class="aide" id="aideListe" hidden>Touche une dépense pour la modifier ou la supprimer.</p>
+    <p class="aide" id="aideListe" hidden>Touche une dépense pour la corriger.</p>
     <ul class="liste" id="liste" hidden></ul>
     <button class="voir-plus" id="voirPlus" type="button" hidden>Voir les précédentes</button>
   </section>

@@ -1,3 +1,4 @@
+// v5
 (function () {
 'use strict';
 var $ = function (id) { return document.getElementById(id); };
@@ -123,7 +124,7 @@ function majSolde() {
   if (!s.some(function (m) { return m.cle === moisSolde; })) moisSolde = r.soldeAffiche;
   var m = s.filter(function (x) { return x.cle === moisSolde; })[0];
   $('soldeTitre').textContent = 'À virer à fin ' + m.nom;
-  compter(Math.abs(m.reste)); $('soldeSens').textContent = !m.reste ? 'Vous êtes quittes' : m.reste > 0 ? 'Alex ➜ Laura' : 'Laura ➜ Alex';
+  compter(Math.abs(m.reste)); $('soldeSens').textContent = !m.reste ? 'Vous êtes quittes' : m.reste > 0 ? 'Alex doit à Laura' : 'Laura doit à Alex';
   var boite = $('moisSolde'); boite.textContent = ''; boite.hidden = s.length < 2;
   s.forEach(function (x) {
     var b = bouton(new Date(x.cle + '-15T12:00').toLocaleDateString('fr-FR', { month: 'short' }), function () { moisSolde = x.cle; setTimeout(majSolde); });
@@ -141,13 +142,16 @@ function bouton(texte, action, classe) {
 function element(balise, texte, classe) { var e = document.createElement(balise); e.textContent = texte; if (classe) e.className = classe; return e; }
 function majListe() {
   var ul = $('liste'), touchable = etat.recentes.some(function (d) { return d.ligne; }); ul.textContent = '';
+  var moisPrec = '';
   etat.recentes.slice(0, toutVoir ? 99 : 6).forEach(function (d) {
-    var li = document.createElement('li'), payeur = d.laura ? 'Laura' : 'Alex', dans = li;
-    if (d.ligne) { li.className = 'touchable'; dans = document.createElement('button'); dans.type = 'button'; }
-    var perso = d.pour === 'Perso' || d.pour === payeur;
-    dans.appendChild(element('b', d.nom)); dans.appendChild(element('span', euros.format(d.laura + d.alex), 'somme par-' + payeur));
-    dans.appendChild(element('small', d.categorie + (perso ? ' · perso' : d.pour && d.pour !== 'Les deux' ? ' · pour ' + d.pour : ''))); dans.appendChild(element('small', payeur + (d.mois ? ', ' + d.mois.replace(/ \d+$/, '') : '')));
-    if (d.ligne) { dans.addEventListener('click', function () { setTimeout(function () { editer(d); }); }); tactile(dans); li.appendChild(dans); }
+    var li = element('li', '', 'depense'), payeur = d.laura ? 'Laura' : 'Alex', dans = document.createElement(d.ligne ? 'button' : 'div');
+    var perso = d.pour === 'Perso' || d.pour === payeur, quoi = element('span', '', 'quoi'), combien = element('span', '', 'combien');
+    var cat = /^([^A-Za-zÀ-ÿ0-9]+)\s(.+)$/.exec(d.categorie) || [0, '•', d.categorie]; // « 🛒 Courses » : l'emoji à part
+    if (d.mois && d.mois !== moisPrec) { moisPrec = d.mois; ul.appendChild(element('li', d.mois.charAt(0).toUpperCase() + d.mois.slice(1).replace(/ \d+$/, ''), 'mois')); }
+    quoi.appendChild(element('b', d.nom)); quoi.appendChild(element('small', cat[2] + (perso ? ', perso' : d.pour && d.pour !== 'Les deux' ? ', pour ' + d.pour : '')));
+    combien.appendChild(element('span', euros.format(d.laura + d.alex), 'somme par-' + payeur)); combien.appendChild(element('small', payeur));
+    dans.appendChild(element('span', cat[1], 'vignette')); dans.appendChild(quoi); dans.appendChild(combien); li.appendChild(dans);
+    if (d.ligne) { dans.type = 'button'; dans.addEventListener('click', function () { setTimeout(function () { editer(d); }); }); tactile(dans); }
     ul.appendChild(li);
   });
   $('titreListe').hidden = ul.hidden = !etat.recentes.length; $('aideListe').hidden = !touchable;
@@ -210,7 +214,7 @@ function remplir(d) {
   document.querySelector('[name=pour][value="' + (d.pour === 'Perso' || d.pour === d.payeur ? 'perso' : d.pour === autre ? 'autre' : 'deux') + '"]').checked = true;
   majMois(d.moisCle);
   $('plus').open = !!(d.categorie || d.note || d.montant < 0);
-  majPuces(); majEffet(); $('formulaire').scrollIntoView({ block: 'start' }); window.scrollBy(0, -8);
+  majPuces(); majEffet(); $('formulaire').scrollIntoView({ block: 'start' });
 }
 function original(d) { return { id: nouvelId(), nom: d.nom, montant: d.laura + d.alex, payeur: d.laura ? 'Laura' : 'Alex', pour: d.pour === 'Les deux' ? '' : d.pour, mois: d.moisCle, categorie: d.categorieChoisie ? d.categorie : '', note: d.note }; }
 function supprimer() {
@@ -222,14 +226,15 @@ function supprimer() {
 
 /* ---- Virement ---- */
 function ouvrirVirement() {
-  var m = etat.soldes.filter(function (x) { return x.cle === moisSolde; })[0], de = m.reste > 0 ? 'Alex' : 'Laura', vers = de === 'Alex' ? 'Laura' : 'Alex';
-  $('virementTitre').textContent = de + ' ➜ ' + vers; $('virementTexte').textContent = 'Règle vos comptes jusqu\'à fin ' + m.nom + '. Corrige le montant si le virement était arrondi.';
+  var m = etat.soldes.filter(function (x) { return x.cle === moisSolde; })[0], de = m.reste > 0 ? 'Alex' : 'Laura';
+  $('virementTitre').textContent = 'Virement ' + sensVirement(de); $('virementTexte').textContent = 'Règle vos comptes jusqu\'à fin ' + m.nom + '. Corrige le montant si le virement était arrondi.';
   $('virementMontant').value = Math.abs(m.reste).toFixed(2).replace('.', ','); $('virementErreur').hidden = true;
   // Envoi resté sans réponse : on garde le même identifiant, pour ne jamais noter deux fois le même virement.
   if (!virement || virement.de !== de || virement.mois !== m.cle) virement = { id: nouvelId(), de: de, mois: m.cle };
   $('virement').showModal();
 }
 var virement = null;
+function sensVirement(de) { return de === 'Alex' ? "d'Alex à Laura" : 'de Laura à Alex'; }
 function noterVirement() {
   if (envoi) return;
   var n = enNombre($('virementMontant').value);
@@ -237,7 +242,7 @@ function noterVirement() {
   var v = Object.assign({ montant: n }, virement);
   $('virement').close();
   agir(function () { return serveur('virer', { virement: v }); }, function (r) {
-    virement = null; dire('Virement noté : ' + euros.format(r.virement.montant) + ', ' + v.de + ' ➜ ' + (v.de === 'Alex' ? 'Laura' : 'Alex') + '.', false, function () { return serveur('annulerVirement', { virement: r.virement }); }); window.scrollTo(0, 0);
+    virement = null; dire('Virement noté : ' + euros.format(r.virement.montant) + ' ' + sensVirement(v.de) + '.', false, function () { return serveur('annulerVirement', { virement: r.virement }); }); window.scrollTo(0, 0);
   });
 }
 
@@ -329,7 +334,7 @@ function envoyer() {
     essai = null; quitterEdition();
     b.classList.add('fait'); $('validerTexte').textContent = e0 ? 'Enregistré ✓' : 'Ajouté ✓';
     setTimeout(function () { b.classList.remove('fait'); majEffet(); }, 1400);
-    var i = e0 ? r.recentes.map(function (x) { return x.ligne; }).indexOf(e0.ligne) : 0, li = $('liste').children[i];
+    var i = e0 ? r.recentes.map(function (x) { return x.ligne; }).indexOf(e0.ligne) : 0, li = $('liste').querySelectorAll('.depense')[i];
     if (li) { li.classList.add('nouveau'); requestAnimationFrame(function () { requestAnimationFrame(function () { li.classList.remove('nouveau'); }); }); }
     if (e0) dire('Modifié : ' + d.nom + ', ' + euros.format(d.montant) + '.', false, function () { return serveur('modifier', { ligne: e0.ligne, avant: r.recentes[i], depense: original(e0) }); });
     else dire('Ajouté : ' + r.ajout.nom + ', ' + euros.format(r.ajout.montant) + '. ' + r.ajout.categorie, false, function () { return serveur('annuler', { ajout: r.ajout }); });
@@ -392,5 +397,11 @@ if (['Laura', 'Alex'].indexOf(m.qui) < 0 || !m.code || !m.script) { session.qui 
 else { session = { qui: m.qui, code: m.code, script: m.script }; ouvrirApp(); if (m.etat) afficher(m.etat); rafraichir(); }
 // En revenant sur l'appli après une minute, tout se remet à jour (sauf pendant une modification).
 document.addEventListener('visibilitychange', function () { if (!document.hidden && !$('app').hidden && !envoi && !edition && derniere && Date.now() - derniere > 60000) rafraichir(); });
-if ('serviceWorker' in navigator && !DEMO) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && !DEMO) {
+  // Nouvelle version installée : on recharge tout de suite, sauf si une saisie est en cours.
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!envoi && !edition && !$('montant').value && !$('nom').value && !$('virement').open && $('porte').hidden) location.reload();
+  });
+  navigator.serviceWorker.register('sw.js');
+}
 })();
