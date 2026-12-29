@@ -31,8 +31,8 @@
     <fieldset>
       <legend>Tu es</legend>
       <div class="choix">
-        <label><input type="radio" name="moi" value="Laura" required><span>Laura</span></label>
-        <label><input type="radio" name="moi" value="Alex"><span>Alex</span></label>
+        <div class="seg"><label><input type="radio" name="moi" value="Laura" required><span>Laura</span></label></div>
+        <div class="seg"><label><input type="radio" name="moi" value="Alex"><span>Alex</span></label></div>
       </div>
     </fieldset>
     <label class="intitule" for="lien">Lien du script Google</label>
@@ -60,7 +60,7 @@
 
   <form id="formulaire" autocomplete="off" novalidate>
     <div class="champ-montant">
-      <input id="montant" inputmode="decimal" placeholder="0,00" aria-label="Montant en euros" maxlength="9">
+      <input id="montant" inputmode="decimal" placeholder="0,00" aria-label="Montant en euros" maxlength="9" enterkeyhint="next">
       <span aria-hidden="true">€</span>
     </div>
     <div class="champ-nom">
@@ -71,17 +71,17 @@
     <fieldset>
       <legend>Payé par</legend>
       <div class="choix">
-        <label><input type="radio" name="payeur" value="Laura"><span>Laura</span></label>
-        <label><input type="radio" name="payeur" value="Alex"><span>Alex</span></label>
+        <div class="seg"><label><input type="radio" name="payeur" value="Laura"><span>Laura</span></label></div>
+        <div class="seg"><label><input type="radio" name="payeur" value="Alex"><span>Alex</span></label></div>
       </div>
     </fieldset>
 
     <fieldset>
       <legend>Pour qui ?</legend>
       <div class="choix">
-        <label><input type="radio" name="pour" value="deux" checked><span>Nous deux</span></label>
-        <label><input type="radio" name="pour" value="perso"><span id="lblPerso"></span></label>
-        <label><input type="radio" name="pour" value="autre"><span id="lblAutre"></span></label>
+        <div class="seg"><label><input type="radio" name="pour" value="deux" checked><span>Nous deux</span></label></div>
+        <div class="seg"><label><input type="radio" name="pour" value="perso"><span id="lblPerso"></span></label></div>
+        <div class="seg"><label><input type="radio" name="pour" value="autre"><span id="lblAutre"></span></label></div>
       </div>
       <p class="effet" id="effet" aria-live="polite"></p>
     </fieldset>
@@ -95,7 +95,7 @@
         <label class="case"><input type="checkbox" id="remboursement"> C'est un remboursement reçu (montant en moins)</label>
       </div>
     </details>
-    <div class="bas"><div><button class="valider" id="valider">Ajouter</button></div></div>
+    <div class="bas"><div><button class="valider" id="valider" type="button"><span id="validerTexte">Ajouter</span></button></div></div>
   </form>
 
   <section class="bloc">
