@@ -1,4 +1,4 @@
-/* Nos comptes, v5 : style Brioche, couleurs selon la saison */
+/* Nos comptes, v6 : style Brioche, couleurs selon la saison */
 @font-face { font-family: Nunito; src: url(nunito.woff2) format("woff2"); font-weight: 200 1000; font-display: block; }
 
 /* Couleurs communes à toutes les saisons */
@@ -9,24 +9,20 @@
   --moi: var(--alex); --moi-fond: var(--alex-fond);
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --laura: #ffb3a0; --laura-fond: #6a2f35; --alex: #92e0d1; --alex-fond: #1f504f;
-    --alerte: #ffc0b3; --alerte-fond: #5a2621; --neuf: #28533c;
-    color-scheme: dark;
-  }
+:root[data-mode="sombre"] {
+  --laura: #ffb3a0; --laura-fond: #6a2f35; --alex: #92e0d1; --alex-fond: #1f504f;
+  --alerte: #ffc0b3; --alerte-fond: #5a2621; --neuf: #28533c;
+  color-scheme: dark;
 }
-/* Une palette par saison : saison.js pose data-saison d'après la date */
+/* Une palette par saison. saison.js pose data-saison (la date) et data-mode (clair ou sombre). */
 :root[data-saison="hiver"] { --fond: #cfe2f3; --carte: #fbfdff; --encre: #1b2b50; --gris: #4d5d82; --trait: #a9c6e0; --bandeau: #1b2b50; --accent: #b92f45; --sur-accent: #ffffff; --motif: url(motif-hiver.svg); }
 :root[data-saison="printemps"] { --fond: #d2edc0; --carte: #fcfef8; --encre: #1d3a24; --gris: #4a6650; --trait: #a9d393; --bandeau: #1d3a24; --accent: #f7a6c5; --sur-accent: #1d3a24; --motif: url(motif-printemps.svg); }
 :root[data-saison="ete"] { --fond: #ffe173; --carte: #fffdf3; --encre: #13344b; --gris: #52603f; --trait: #e6c140; --bandeau: #13344b; --accent: #ff8a5c; --sur-accent: #13344b; --motif: url(motif-ete.svg); }
 :root[data-saison="automne"] { --fond: #f4bd86; --carte: #fffaf3; --encre: #43200f; --gris: #6b3f26; --trait: #d9975c; --bandeau: #43200f; --accent: #8c2f1b; --sur-accent: #ffffff; --motif: url(motif-automne.svg); }
-@media (prefers-color-scheme: dark) {
-  :root[data-saison="hiver"] { --fond: #101b30; --carte: #1c2b47; --encre: #eaf2fc; --gris: #a5b8d5; --trait: #3a5077; --bandeau: #080f1d; --accent: #ff93a2; --sur-accent: #3a0d18; --motif: url(motif-hiver.svg); }
-  :root[data-saison="printemps"] { --fond: #11241a; --carte: #1d3728; --encre: #ecf8e6; --gris: #a8c9ae; --trait: #3a5e44; --bandeau: #08140d; --accent: #f7a6c5; --sur-accent: #3a1226; --motif: url(motif-printemps.svg); }
-  :root[data-saison="ete"] { --fond: #0e2433; --carte: #18394e; --encre: #fff6d9; --gris: #a9c5cd; --trait: #33596e; --bandeau: #06131c; --accent: #ffd35c; --sur-accent: #13344b; --motif: url(motif-ete.svg); }
-  :root[data-saison="automne"] { --fond: #28150c; --carte: #3e2417; --encre: #ffeedd; --gris: #d8b398; --trait: #66412c; --bandeau: #150a05; --accent: #f29a62; --sur-accent: #2b1209; --motif: url(motif-automne.svg); }
-}
+:root[data-mode="sombre"][data-saison="hiver"] { --fond: #101b30; --carte: #1c2b47; --encre: #eaf2fc; --gris: #a5b8d5; --trait: #3a5077; --bandeau: #080f1d; --accent: #ff93a2; --sur-accent: #3a0d18; --motif: url(motif-hiver.svg); }
+:root[data-mode="sombre"][data-saison="printemps"] { --fond: #11241a; --carte: #1d3728; --encre: #ecf8e6; --gris: #a8c9ae; --trait: #3a5e44; --bandeau: #08140d; --accent: #f7a6c5; --sur-accent: #3a1226; --motif: url(motif-printemps.svg); }
+:root[data-mode="sombre"][data-saison="ete"] { --fond: #0e2433; --carte: #18394e; --encre: #fff6d9; --gris: #a9c5cd; --trait: #33596e; --bandeau: #06131c; --accent: #ffd35c; --sur-accent: #13344b; --motif: url(motif-ete.svg); }
+:root[data-mode="sombre"][data-saison="automne"] { --fond: #28150c; --carte: #3e2417; --encre: #ffeedd; --gris: #d8b398; --trait: #66412c; --bandeau: #150a05; --accent: #f29a62; --sur-accent: #2b1209; --motif: url(motif-automne.svg); }
 
 * { box-sizing: border-box; margin: 0; }
 html { -webkit-text-size-adjust: 100%; background: var(--fond); }
@@ -135,7 +131,7 @@ summary { color: var(--gris); font-weight: 700; font-size: 15px; padding: 12px 4
 .liste small { color: var(--gris); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .liste .somme { font-weight: 900; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .par-Laura { color: var(--laura); } .par-Alex { color: var(--alex); }
-.liste .nouveau { background: var(--neuf); }
+.liste .nouveau { animation: neuf 2s ease-out; }
 .voir-plus { width: 100%; min-height: 48px; margin-top: 4px; color: var(--gris); font-weight: 800; }
 
 /* Aide Apple Pay */
@@ -147,6 +143,12 @@ summary { color: var(--gris); font-weight: 700; font-size: 15px; padding: 12px 4
 .reglage code { background: var(--fond); padding: 2px 7px; border-radius: 8px; }
 .copies { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
 .copier { min-height: 48px; border-radius: 99px; background: var(--moi-fond); color: var(--moi); font-weight: 800; }
+
+/* Apparence */
+.apparence { margin-top: 28px; }
+.apparence .choix { background: var(--carte); }
+.apparence .choix input:checked + span { background: var(--encre); color: var(--fond); }
+.apparence .aide { margin: 8px 4px 0; }
 
 /* Virement */
 dialog { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 480px; border-radius: 36px 36px 0 0; background: var(--carte); color: var(--encre); }
@@ -182,11 +184,11 @@ dialog input { font-size: 28px; font-weight: 900; margin-bottom: 16px; font-vari
 @media (prefers-reduced-motion: no-preference) {
   .valider:active, .bouton-virer:active, .puces button:active, .gestes button:active, .seg:active span { transform: scale(.96); }
   .valider, .bouton-virer, .puces button, .gestes button, .choix span { transition: transform .12s ease-out, background-color .15s, color .15s, opacity .15s; }
-  .liste .depense { transition: background-color 1.2s ease-out .8s; }
   .valider.fait span { animation: pop .28s ease-out; }
   .message:not([hidden]) { animation: descend .22s ease-out; }
   dialog[open] { animation: monte .24s ease-out; }
 }
+@keyframes neuf { 0%, 40% { background: var(--neuf); } }
 @keyframes pop { from { transform: scale(.8); opacity: .3; } to { transform: none; opacity: 1; } }
 @keyframes descend { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes monte { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }

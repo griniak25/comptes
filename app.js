@@ -1,4 +1,4 @@
-// v5
+// v6
 (function () {
 'use strict';
 var $ = function (id) { return document.getElementById(id); };
@@ -335,7 +335,7 @@ function envoyer() {
     b.classList.add('fait'); $('validerTexte').textContent = e0 ? 'Enregistré ✓' : 'Ajouté ✓';
     setTimeout(function () { b.classList.remove('fait'); majEffet(); }, 1400);
     var i = e0 ? r.recentes.map(function (x) { return x.ligne; }).indexOf(e0.ligne) : 0, li = $('liste').querySelectorAll('.depense')[i];
-    if (li) { li.classList.add('nouveau'); requestAnimationFrame(function () { requestAnimationFrame(function () { li.classList.remove('nouveau'); }); }); }
+    if (li) li.classList.add('nouveau');
     if (e0) dire('Modifié : ' + d.nom + ', ' + euros.format(d.montant) + '.', false, function () { return serveur('modifier', { ligne: e0.ligne, avant: r.recentes[i], depense: original(e0) }); });
     else dire('Ajouté : ' + r.ajout.nom + ', ' + euros.format(r.ajout.montant) + '. ' + r.ajout.categorie, false, function () { return serveur('annuler', { ajout: r.ajout }); });
   }).then(function () { b.disabled = false; });
@@ -365,6 +365,15 @@ function copier(id, texte) {
 // Le code va dans un champ à part : dans l'adresse, il a été refusé lors d'un essai réel.
 copier('copierLien', function () { return 'https://script.google.com/macros/s/' + session.script + '/exec?action=paiement&qui=' + session.qui; });
 copier('copierCode', function () { return session.code; });
+
+/* ---- Apparence : le choix reste sur ce téléphone, saison.js l'applique ---- */
+function majApparence() {
+  var choix = Apparence.lire();
+  document.querySelector('[name=apparence][value="' + choix + '"]').checked = true;
+  $('aideApparence').textContent = choix === 'auto' ? 'Suit le réglage de ton téléphone.' : 'Seulement sur ce téléphone.';
+}
+[].forEach.call(document.getElementsByName('apparence'), function (i) { i.addEventListener('change', function () { Apparence.choisir(this.value); majApparence(); }); });
+majApparence();
 
 /* ---- Données de démonstration ---- */
 var demo = (function () {
