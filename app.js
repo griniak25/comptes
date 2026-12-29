@@ -1,4 +1,4 @@
-// v7
+// v8
 (function () {
 'use strict';
 var $ = function (id) { return document.getElementById(id); };
@@ -104,6 +104,7 @@ function afficher(r) {
   if (r.suggestions === undefined && etat) r.suggestions = etat.suggestions;
   etat = r;
   $('outils').hidden = $('pourquoi').hidden = !(r.version >= 7); $('ouvrirDetail').disabled = !(r.version >= 7);
+  $('ouvrirJournal').hidden = !(r.version >= 8);
   majSolde(); majPaiements();
   majMois($('mois').value);
   if ($('categorie').options.length < 2) r.categories.forEach(function (c) { $('categorie').add(new Option(c, c)); });
@@ -515,12 +516,13 @@ function formulaireCharge(c) {
   var nom = saisie(''), montant = saisie(c ? c.montant.toFixed(2).replace('.', ',') : '', true), cat = menu([['', "Automatique, d'après le nom"]].concat(etat.categories.map(function (x) { return [x, x]; })), '');
   var payeur = segments('Payée par', 'chPayeur', [['Laura', 'Laura'], ['Alex', 'Alex']], c ? c.payeur : session.qui, maj);
   var pour = segments('Pour qui ?', 'chPour', [['deux', 'Nous deux'], ['perso', ''], ['autre', '']], !c || !c.pour || c.pour === 'Les deux' ? 'deux' : c.pour === 'Perso' || c.pour === c.payeur ? 'perso' : 'autre', maj);
-  var mois = charges.moisCharges.filter(function (m) { return !c || ((!c.debut || m.cle >= c.debut) && (!c.fin || m.cle <= c.fin)); }), courant = c && c.etat === 'avenir' ? c.debut : charges.courant;
+  var avenir = c && c.etat === 'avenir'; // pas encore commencée : on peut déplacer son début
+  var mois = charges.moisCharges.filter(function (m) { return !c || (m.cle >= (avenir ? charges.courant : c.debut) && (!c.fin || m.cle <= c.fin)); }), courant = avenir ? c.debut : charges.courant;
   var depuis = menu(mois.map(function (m) { return [m.cle, majuscule(m.nom) + (m.actuel ? ' (ce mois-ci)' : '')]; }), courant), aide = element('p', '', 'aide');
   depuis.addEventListener('change', maj);
   function maj() {
     var p = payeur.lire(), a = autreDe(p); pour.nommer('perso', p === session.qui ? 'Moi seul' + (p === 'Laura' ? 'e' : '') : p + ' seul' + (p === 'Laura' ? 'e' : '')); pour.nommer('autre', a === session.qui ? 'Moi' : a);
-    aide.textContent = !c || !c.debut || depuis.value === c.debut ? '' : "Jusqu'à fin " + mois.concat(charges.moisCharges).map(function (m) { return m.cle; }).concat([c.debut]).filter(function (k) { return k < depuis.value; }).sort().slice(-1).map(nomMois)[0] + ', rien ne change : ' + euros.format(c.montant) + ' par mois.';
+    aide.textContent = !c || !c.debut || avenir || depuis.value === c.debut ? '' : "Jusqu'à fin " + mois.concat(charges.moisCharges).map(function (m) { return m.cle; }).concat([c.debut]).filter(function (k) { return k < depuis.value; }).sort().slice(-1).map(nomMois)[0] + ', rien ne change : ' + euros.format(c.montant) + ' par mois.';
   }
   maj();
   var erreur = element('div', ''), zone = element('div', '', 'panneau formulaire');
@@ -528,12 +530,12 @@ function formulaireCharge(c) {
     var p = payeur.lire(), q = pour.lire(), x = { nom: c ? c.nom : nom.value.trim(), montant: enNombre(montant.value), payeur: p, pour: q === 'deux' ? '' : q === 'perso' ? 'Perso' : autreDe(p), categorie: c ? '' : cat.value, debut: depuis.value };
     if (!x.nom) return refuser('Il manque le nom de la charge.'); if (!x.montant) return refuser("Le montant n'est pas valable.");
     var pourAvant = c && (c.pour === 'Les deux' ? '' : c.pour === c.payeur ? 'Perso' : c.pour);
-    if (c && x.montant === c.montant && x.payeur === c.payeur && x.pour === pourAvant && (c.etat !== 'avenir' || x.debut === c.debut)) return refuser("Rien n'a changé.");
+    if (c && x.montant === c.montant && x.payeur === c.payeur && x.pour === pourAvant && (!avenir || x.debut === c.debut)) return refuser("Rien n'a changé.");
     envoyerCharge(c ? 'changerCharge' : 'ajouterCharge', c ? { ligne: c.ligne, avant: c } : {}, x, c ? 'Changement noté : ' + c.nom + ', ' + euros.format(x.montant) + ' dès ' + nomMois(x.debut) + '.' : 'Ajoutée : ' + x.nom + ', ' + euros.format(x.montant) + ' par mois dès ' + nomMois(x.debut) + '.');
   }, 'action');
-  ajouterA(zone, !c && champ('Nom', nom), champ('Montant par mois, en euros', montant), payeur, pour, !c && champ('Catégorie', cat), champ('À partir de', depuis), aide, valider);
+  ajouterA(zone, !c && champ('Nom', nom), champ('Montant par mois, en euros', montant), payeur, pour, !c && champ('Catégorie', cat), champ(avenir ? 'Commence en' : 'À partir de', depuis), aide, valider);
   ajouterA(e, erreur, zone);
-  if (c && c.etat === 'avenir') e.appendChild(bouton('Supprimer cette charge', function () { envoyerCharge('supprimerCharge', { ligne: c.ligne, avant: c }, null, 'Supprimée : ' + c.nom + '.'); }, 'action danger'));
+  if (avenir) e.appendChild(bouton('Supprimer cette charge', function () { envoyerCharge('supprimerCharge', { ligne: c.ligne, avant: c }, null, 'Supprimée : ' + c.nom + '.'); }, 'action danger'));
   else if (c && c.fin && !suite) ajouterA(e, element('p', "Elle s'arrête fin " + nomMois(c.fin) + '.', 'aide'), bouton('Finalement, la garder', function () { envoyerCharge('arreterCharge', { ligne: c.ligne, avant: c, fin: '' }, null, c.nom + ' continue.'); }, 'action second'));
   else if (c && !c.fin && c.debut) {
     var fin = menu(charges.moisCharges.filter(function (m) { return m.cle >= c.debut; }).map(function (m) { return [m.cle, 'Fin ' + m.nom + (m.actuel ? ' (ce mois-ci)' : '')]; }), charges.courant);
@@ -577,7 +579,25 @@ function ouvrirRecherche() {
     });
   }
 }
-[['ouvrirDetail', ouvrirDetailSolde], ['ouvrirBilan', ouvrirBilan], ['ouvrirCharges', ouvrirCharges], ['ouvrirRecherche', ouvrirRecherche], ['ecranFermer', function () { $('ecran').close(); }], ['ecranRetour', function () {}]]
+/* ---- Journal : qui a fait quoi dans l'appli ---- */
+var VERBES = { 'Ajout': 'a ajouté', 'Correction': 'a corrigé', 'Suppression': 'a supprimé', 'Annulation': 'a annulé une action sur', 'Virement': 'a noté un', 'Paiement ignoré': 'a ignoré le paiement', 'Charge ajoutée': 'a ajouté la charge', 'Charge modifiée': 'a modifié la charge', 'Charge arrêtée': 'a arrêté la charge', 'Charge gardée': 'a gardé la charge', 'Charge supprimée': 'a supprimé la charge' };
+function ouvrirJournal() {
+  var e = ouvrirEcran('Modifications');
+  remplirEcran(e, 'journal', {}, function (r) {
+    if (!r.journal.length) return e.appendChild(element('p', "Rien pour l'instant. Les prochains ajouts, corrections et suppressions faits dans l'appli s'afficheront ici.", 'attente'));
+    var ul = element('ul', '', 'liste journal'), jourPrec = '';
+    r.journal.forEach(function (x) {
+      var d = new Date(x.quand), jour = d.toDateString() === new Date().toDateString() ? "Aujourd'hui" : d.toDateString() === new Date(Date.now() - 864e5).toDateString() ? 'Hier' : majuscule(d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }));
+      if (jour !== jourPrec) { jourPrec = jour; ul.appendChild(element('li', jour, 'mois')); }
+      var li = element('li', '', 'depense'), dans = document.createElement('div'), quoi = element('span', '', 'quoi'), combien = element('span', '', 'combien');
+      var phrase = x.action === 'Annulation' && x.nom === 'Virement' ? 'a annulé un virement' : (VERBES[x.action] || x.action.toLowerCase()) + ' ' + (x.action === 'Virement' ? 'virement' : x.nom);
+      ajouterA(quoi, element('b', x.qui + ' ' + phrase), x.detail && element('small', x.detail)); combien.appendChild(element('small', d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })));
+      ul.appendChild(ajouterA(li, ajouterA(dans, element('span', x.qui.charAt(0), 'av av-' + x.qui), quoi, combien)));
+    });
+    ajouterA(e, ul, element('p', (r.journal.length >= 150 ? 'Les 150 dernières. ' : '') + "Tout est aussi dans l'onglet Journal du tableau. Les changements faits à la main dans le tableau n'y sont pas.", 'aide'));
+  });
+}
+[['ouvrirJournal', ouvrirJournal], ['ouvrirDetail', ouvrirDetailSolde], ['ouvrirBilan', ouvrirBilan], ['ouvrirCharges', ouvrirCharges], ['ouvrirRecherche', ouvrirRecherche], ['ecranFermer', function () { $('ecran').close(); }], ['ecranRetour', function () {}]]
   .forEach(function (x) { tactile($(x[0])).addEventListener('click', function () { if (!this.disabled) x[1](); }); });
 $('ecran').addEventListener('click', function (ev) { if (ev.target === this) this.close(); });
 $('ecran').addEventListener('close', function () { jeton++; $('ecranContenu').textContent = ''; });
@@ -593,7 +613,7 @@ majApparence();
 
 /* ---- Données de démonstration ---- */
 var demo = (function () {
-  var c = moisCourant(), n = 3, e = { ok: true, version: 7, soldeAffiche: c, soldes: [{ cle: c, nom: 'ce mois-ci', reste: 120 }], titre: '', aVirer: 120, sens: '', partAlex: .5,
+  var c = moisCourant(), n = 3, e = { ok: true, version: 8, soldeAffiche: c, soldes: [{ cle: c, nom: 'ce mois-ci', reste: 120 }], titre: '', aVirer: 120, sens: '', partAlex: .5,
     categories: ['🛒 Courses', '🍔 Restos et livraisons', '🎡 Loisirs', '📦 Divers'], mois: [{ cle: c, nom: 'ce mois-ci', actuel: true }],
     suggestions: ['Carrefour', 'Essence', 'Péage', 'Mcdo', 'Lidl', 'Sushi'], aTrier: [{ id: 'pay_demo', nom: 'Boulangerie', pour: '', categorie: '', montant: 7.4, quand: Date.now() - 36e5 }],
     recentes: [{ ligne: 1, nom: 'Exemple de courses', laura: 0, alex: 42.5, pour: '', categorie: '🛒 Courses', note: '', moisCle: c, mois: 'ce mois-ci' }] };
@@ -612,6 +632,7 @@ var demo = (function () {
     bilan: function () { var b = []; for (var k = 23; k >= 0; k--) { var d = new Date(); d.setDate(15); d.setMonth(d.getMonth() - k); var x = [280 + 60 * Math.sin(k), 150 + 50 * Math.cos(k), k % 3 ? 0 : 60, 30]; b.push({ cle: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2), nom: d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }), laura: 260, alex: x[0] + x[1] + x[2] + x[3] - 260, cats: x, perso: k ? 0 : 25 }); } return { ok: true, categories: e.categories, bilan: b }; },
     chercher: function (q) { var t = e.recentes.filter(function (x) { return simple(x.nom).indexOf(simple(q.texte)) >= 0; }).map(function (x) { return Object.assign({ cle: c }, x); }); return { ok: true, texte: q.texte, nombre: t.length, total: t.reduce(function (s, x) { return s + x.laura + x.alex; }, 0), premier: c, resultats: t }; },
     charges: function () { return lesCharges({ ok: true }); },
+    journal: function () { return { ok: true, journal: [{ quand: Date.now() - 6e5, qui: 'Laura', action: 'Correction', nom: 'Carrefour', detail: '43,50 € → 45,30 €' }, { quand: Date.now() - 9e6, qui: 'Alex', action: 'Ajout', nom: 'Essence', detail: '60,00 € payés par Alex, partagé' }] }; },
     ajouterCharge: function (q) { avantCh = JSON.stringify(ch); ch.push(Object.assign({ ligne: n++, fin: '', etat: q.charge.debut > c ? 'avenir' : 'encours' }, q.charge)); return lesCharges(copie()); },
     changerCharge: function (q) { avantCh = JSON.stringify(ch); ch.forEach(function (x) { if (x.ligne === q.ligne) { x.montant = q.charge.montant; x.payeur = q.charge.payeur; x.pour = q.charge.pour; } }); return lesCharges(copie()); },
     arreterCharge: function (q) { avantCh = JSON.stringify(ch); ch.forEach(function (x) { if (x.ligne === q.ligne) x.fin = q.fin; }); return lesCharges(copie()); },

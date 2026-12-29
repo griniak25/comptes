@@ -1,4 +1,4 @@
-/* Nos comptes, v7 : style Brioche, couleurs selon la saison */
+/* Nos comptes, v8 : style Brioche, couleurs selon la saison */
 @font-face { font-family: Nunito; src: url(nunito.woff2) format("woff2"); font-weight: 200 1000; font-display: block; }
 
 /* Couleurs communes à toutes les saisons */
@@ -121,9 +121,10 @@ summary { color: var(--gris); font-weight: 700; font-size: 15px; padding: 12px 4
 .paiements .gestes .discret { background: none; color: var(--gris); }
 
 /* Accès aux autres écrans */
-.outils { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 12px; margin-top: 14px; }
-.outils button { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 76px; padding: 8px 4px; border-radius: 24px; background: var(--carte); font-size: 15px; font-weight: 800; }
-.outils span { font-size: 22px; line-height: 1.2; }
+.outils { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 12px; margin-top: 14px; }
+.outils button { display: flex; align-items: center; gap: 9px; min-height: 54px; padding: 6px 8px 6px 16px; border-radius: 99px; background: var(--carte); font-size: 15px; font-weight: 800; text-align: left; }
+.outils span { font-size: 20px; line-height: 1; }
+@media (max-width: 359px) { .outils button { gap: 6px; padding-left: 11px; font-size: 14px; } .outils span { font-size: 17px; } }
 
 /* Dernières dépenses */
 .aide { color: var(--gris); font-size: 15px; margin: -4px 4px 4px; }
@@ -216,6 +217,12 @@ html:has(dialog[open]) { overflow: hidden; }
 .postes .vignette { width: 40px; height: 40px; font-size: 20px; grid-row: span 2; }
 .postes b { font-weight: 800; } .postes .nombre { font-weight: 900; font-variant-numeric: tabular-nums; } .postes small { grid-column: 2 / -1; color: var(--gris); font-size: 14px; }
 .postes .jauge { grid-column: 2 / -1; height: 5px; margin-top: 5px; } .postes .jauge i { display: block; height: 100%; min-width: 3px; border-radius: 3px; background: var(--encre); }
+
+/* Journal des modifications */
+.journal .depense > div { grid-template-columns: 40px minmax(0, 1fr) auto; align-items: start; padding: 11px 16px 11px 11px; }
+.journal .av { width: 40px; height: 40px; border-radius: 50%; line-height: 40px; text-align: center; font-weight: 900; font-size: 18px; color: #fff; background: var(--gris); }
+.journal .av-Laura { background: #d04c36; } .journal .av-Alex { background: #1f7a75; }
+.journal b, .journal small { white-space: normal; overflow: visible; overflow-wrap: anywhere; } .journal .combien { padding-top: 2px; }
 
 /* Recherche */
 .chercher { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; } .chercher .champ { background: var(--carte); font-size: 18px; } .chercher .action { width: auto; padding: 0 22px; }
