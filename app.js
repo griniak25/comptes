@@ -351,10 +351,15 @@ tactile($('message').querySelector('button')).addEventListener('click', function
   .forEach(function (x) { tactile($(x[0])).addEventListener('click', function () { x[1](); }); });
 $('ouvrirVirement').appendChild(Object.assign(document.createElement('span'), { id: 'ouvrirVirementTexte' })); tactile($('ouvrirVirement')).addEventListener('click', ouvrirVirement);
 $('formVirement').addEventListener('submit', function (ev) { ev.preventDefault(); $('virementMontant').blur(); });
-$('copierLien').addEventListener('click', function () {
-  var b = this, lien = 'https://script.google.com/macros/s/' + session.script + '/exec?action=paiement&qui=' + session.qui + '&code=' + encodeURIComponent(session.code);
-  navigator.clipboard.writeText(lien).then(function () { b.textContent = 'Lien copié ✓'; }, function () { b.textContent = 'Copie impossible, réessaie'; }).then(function () { setTimeout(function () { b.textContent = 'Copier mon lien'; }, 2500); });
-});
+function copier(id, texte) {
+  $(id).addEventListener('click', function () {
+    var b = this, avant = b.dataset.texte || (b.dataset.texte = b.textContent);
+    navigator.clipboard.writeText(texte()).then(function () { b.textContent = 'Copié ✓'; }, function () { b.textContent = 'Copie impossible'; }).then(function () { setTimeout(function () { b.textContent = avant; }, 2500); });
+  });
+}
+// Le code va dans un champ à part : dans l'adresse, il a été refusé lors d'un essai réel.
+copier('copierLien', function () { return 'https://script.google.com/macros/s/' + session.script + '/exec?action=paiement&qui=' + session.qui; });
+copier('copierCode', function () { return session.code; });
 
 /* ---- Données de démonstration ---- */
 var demo = (function () {

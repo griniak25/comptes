@@ -121,18 +121,22 @@
     <details class="reglage">
       <summary>Saisie automatique avec Apple Pay</summary>
       <p>Chaque paiement fait avec l'iPhone arrive dans « À trier ». À régler une fois, dans l'app <b>Raccourcis</b>&nbsp;:</p>
-      <button class="copier" id="copierLien" type="button">Copier mon lien</button>
+      <div class="copies"><button class="copier" id="copierLien" type="button">Copier mon lien</button><button class="copier" id="copierCode" type="button">Copier mon code</button></div>
       <ol>
-        <li>Onglet <b>Automatisation</b>, puis <b>+</b>, puis <b>Transaction</b> (ou Cartes).</li>
+        <li>Onglet <b>Automatisation</b>, puis <b>+</b>, puis <b>Transaction</b>.</li>
         <li>Choisis ta ou tes cartes, coche <b>Exécuter immédiatement</b>, puis <b>Suivant</b>.</li>
-        <li><b>Nouvelle automatisation vierge</b>, et ajoute l'action <b>Obtenir le contenu de l'URL</b>.</li>
-        <li>Colle ton lien dans le champ URL, puis ouvre les options de l'action avec la petite flèche.</li>
-        <li>Méthode : <b>POST</b>. Corps de la requête : <b>JSON</b>.</li>
-        <li>Ajoute un champ <b>Texte</b> nommé <code>montant</code>. Comme valeur, choisis la variable <b>Entrée du raccourci</b>, touche-la et prends <b>Montant</b>.</li>
-        <li>Ajoute un champ <b>Texte</b> nommé <code>commercant</code>, sans cédille. Même chose, avec <b>Commerçant</b>.</li>
-        <li>Valide. Au premier paiement, autorise l'accès à script.google.com si l'iPhone le demande.</li>
+        <li><b>Nouvelle automatisation vierge</b>. Cherche «&nbsp;contenu&nbsp;» et ajoute <b>Obtenir le contenu de l'URL</b>.</li>
+        <li>Touche <b>URL</b>, vide le champ et colle ton lien. Ouvre ensuite les options avec la petite flèche.</li>
+        <li>Méthode&nbsp;: <b>POST</b>. Corps de la requête&nbsp;: <b>JSON</b>.</li>
+        <li>Ajoute trois champs <b>Texte</b>&nbsp;:
+          <ul>
+            <li><code>code</code>&nbsp;: colle ton code.</li>
+            <li><code>montant</code>&nbsp;: insère <b>Entrée de raccourci</b>, touche la bulle, puis Type <b>Transaction</b> et <b>Montant</b>.</li>
+            <li><code>commercant</code>, sans cédille&nbsp;: pareil, avec <b>Commerçant</b>.</li>
+          </ul></li>
+        <li>Teste avec ▶ et autorise script.google.com. «&nbsp;Montant illisible&nbsp;» est la bonne réponse&nbsp;: il n'y a pas encore de vrai paiement.</li>
       </ol>
-      <p>Ce lien contient ton code secret : ne le partage pas. Laura et Alex ont chacun le leur.</p>
+      <p>Ne partage ni ce raccourci ni son contenu&nbsp;: ton code secret est dedans. Laura et Alex ont chacun leur lien.</p>
     </details>
   </section>
 </main>

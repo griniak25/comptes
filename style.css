@@ -159,3 +159,5 @@ dialog input { width: 100%; background: var(--fond); border: 1px solid var(--tra
 .fermer { width: 100%; min-height: 50px; margin-top: 6px; font-weight: 600; color: var(--gris); }
 @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: monte .24s ease-out; } }
 @keyframes monte { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.copies { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.reglage ul { list-style: disc; padding-left: 18px; margin-top: 6px; display: grid; gap: 6px; }
