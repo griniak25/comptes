@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f3a4d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Comptes">
+<title>Nos comptes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main class="accueil" id="porte" hidden>
+  <h1>Nos comptes</h1>
+  <p>À faire une seule fois sur ce téléphone.</p>
+  <div class="astuce-installation" id="installation" hidden>
+    <b>D'abord, installe la page</b>
+    <p id="commentInstaller"></p>
+    <button type="button" id="installer" hidden>Installer</button>
+  </div>
+  <form id="formPorte" class="nu">
+    <fieldset>
+      <legend>Tu es</legend>
+      <div class="choix">
+        <label><input type="radio" name="moi" value="Laura" required><span>Laura</span></label>
+        <label><input type="radio" name="moi" value="Alex"><span>Alex</span></label>
+      </div>
+    </fieldset>
+    <label class="intitule" for="lien">Lien du script Google</label>
+    <input type="url" id="lien" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://script.google.com/macros/s/…/exec" required>
+    <label class="intitule" for="code">Code secret</label>
+    <input type="password" id="code" autocomplete="current-password" required>
+    <button class="valider" id="entrer">Entrer</button>
+  </form>
+  <div class="message erreur" id="erreurPorte" role="alert" hidden></div>
+</main>
+
+<main class="page" id="app" hidden>
+  <header class="solde">
+    <div class="solde-haut">
+      <span class="solde-titre" id="soldeTitre">Chargement…</span>
+      <button class="qui" id="changer" type="button"></button>
+    </div>
+    <div class="solde-bas">
+      <span class="montant-du" id="soldeMontant">…</span>
+      <span class="sens" id="soldeSens"></span>
+    </div>
+  </header>
+
+  <div class="message" id="message" role="status" hidden><span></span><button type="button" hidden>Annuler</button></div>
+
+  <form id="formulaire" autocomplete="off" novalidate>
+    <div class="champ-montant">
+      <input id="montant" inputmode="decimal" placeholder="0,00" aria-label="Montant en euros" maxlength="9">
+      <span aria-hidden="true">€</span>
+    </div>
+    <div class="champ-nom">
+      <input id="nom" type="text" placeholder="Quoi ? Carrefour, essence…" aria-label="Nom de la dépense" maxlength="80" enterkeyhint="done">
+    </div>
+    <div class="puces" id="puces" aria-label="Noms fréquents"></div>
+
+    <fieldset>
+      <legend>Payé par</legend>
+      <div class="choix">
+        <label><input type="radio" name="payeur" value="Laura"><span>Laura</span></label>
+        <label><input type="radio" name="payeur" value="Alex"><span>Alex</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Pour qui ?</legend>
+      <div class="choix">
+        <label><input type="radio" name="pour" value="deux" checked><span>Nous deux</span></label>
+        <label><input type="radio" name="pour" value="perso"><span id="lblPerso"></span></label>
+        <label><input type="radio" name="pour" value="autre"><span id="lblAutre"></span></label>
+      </div>
+      <p class="effet" id="effet" aria-live="polite"></p>
+    </fieldset>
+
+    <details id="plus">
+      <summary>Mois, catégorie, note</summary>
+      <div class="plus">
+        <div><label class="intitule" for="mois">Mois</label><select id="mois"></select></div>
+        <div><label class="intitule" for="categorie">Catégorie</label><select id="categorie"><option value="">Automatique, d'après le nom</option></select></div>
+        <div><label class="intitule" for="note">Note</label><input type="text" id="note" maxlength="200"></div>
+        <label class="case"><input type="checkbox" id="remboursement"> C'est un remboursement reçu (montant en moins)</label>
+      </div>
+    </details>
+    <div class="bas"><div><button class="valider" id="valider">Ajouter</button></div></div>
+  </form>
+
+  <section class="bloc">
+    <h2 id="titreListe" hidden>Dernières dépenses</h2>
+    <ul class="liste" id="liste" hidden></ul>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
