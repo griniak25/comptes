@@ -54,11 +54,22 @@
       <span class="montant-du" id="soldeMontant">…</span>
       <span class="sens" id="soldeSens"></span>
     </div>
+    <div class="solde-actions" id="soldeActions" hidden>
+      <div class="mois-solde" id="moisSolde" role="group" aria-label="Régler jusqu'à la fin de" hidden></div>
+      <button class="bouton-virer" id="ouvrirVirement" type="button" hidden></button>
+    </div>
   </header>
 
   <div class="message" id="message" role="status" hidden><span></span><button type="button" hidden>Annuler</button></div>
 
+  <section class="bloc" id="trier" hidden>
+    <h2>À trier <span class="compte" id="trierNombre"></span></h2>
+    <ul class="paiements" id="paiements"></ul>
+    <button class="voir-plus" id="trierPlus" type="button" hidden><span id="trierPlusTexte"></span></button>
+  </section>
+
   <form id="formulaire" autocomplete="off" novalidate>
+    <div class="edition" id="edition" hidden><span id="editionTexte"></span><button type="button" id="quitterEdition">Fermer</button></div>
     <div class="champ-montant">
       <input id="montant" inputmode="decimal" placeholder="0,00" aria-label="Montant en euros" maxlength="9" enterkeyhint="next">
       <span aria-hidden="true">€</span>
@@ -95,14 +106,48 @@
         <label class="case"><input type="checkbox" id="remboursement"> C'est un remboursement reçu (montant en moins)</label>
       </div>
     </details>
+    <button class="supprimer" id="supprimer" type="button" hidden>Supprimer cette dépense</button>
     <div class="bas"><div><button class="valider" id="valider" type="button"><span id="validerTexte">Ajouter</span></button></div></div>
   </form>
 
   <section class="bloc">
     <h2 id="titreListe" hidden>Dernières dépenses</h2>
+    <p class="aide" id="aideListe" hidden>Touche une dépense pour la modifier ou la supprimer.</p>
     <ul class="liste" id="liste" hidden></ul>
+    <button class="voir-plus" id="voirPlus" type="button" hidden>Voir les précédentes</button>
+  </section>
+
+  <section class="bloc" id="applePay" hidden>
+    <details class="reglage">
+      <summary>Saisie automatique avec Apple Pay</summary>
+      <p>Chaque paiement fait avec l'iPhone arrive dans « À trier ». À régler une fois, dans l'app <b>Raccourcis</b>&nbsp;:</p>
+      <button class="copier" id="copierLien" type="button">Copier mon lien</button>
+      <ol>
+        <li>Onglet <b>Automatisation</b>, puis <b>+</b>, puis <b>Transaction</b> (ou Cartes).</li>
+        <li>Choisis ta ou tes cartes, coche <b>Exécuter immédiatement</b>, puis <b>Suivant</b>.</li>
+        <li><b>Nouvelle automatisation vierge</b>, et ajoute l'action <b>Obtenir le contenu de l'URL</b>.</li>
+        <li>Colle ton lien dans le champ URL, puis ouvre les options de l'action avec la petite flèche.</li>
+        <li>Méthode : <b>POST</b>. Corps de la requête : <b>JSON</b>.</li>
+        <li>Ajoute un champ <b>Texte</b> nommé <code>montant</code>. Comme valeur, choisis la variable <b>Entrée du raccourci</b>, touche-la et prends <b>Montant</b>.</li>
+        <li>Ajoute un champ <b>Texte</b> nommé <code>commercant</code>, sans cédille. Même chose, avec <b>Commerçant</b>.</li>
+        <li>Valide. Au premier paiement, autorise l'accès à script.google.com si l'iPhone le demande.</li>
+      </ol>
+      <p>Ce lien contient ton code secret : ne le partage pas. Laura et Alex ont chacun le leur.</p>
+    </details>
   </section>
 </main>
+
+<dialog id="virement" aria-labelledby="virementTitre">
+  <form method="dialog" id="formVirement">
+    <h2 id="virementTitre"></h2>
+    <p id="virementTexte"></p>
+    <label class="intitule" for="virementMontant">Montant viré, en euros</label>
+    <input id="virementMontant" inputmode="decimal" maxlength="9" autocomplete="off">
+    <p class="erreur-virement" id="virementErreur" role="alert" hidden></p>
+    <button class="valider" id="validerVirement" type="button" autofocus><span>Noter le virement</span></button>
+    <button class="fermer" id="fermerVirement" type="button">Annuler</button>
+  </form>
+</dialog>
 
 <script src="app.js"></script>
 </body>

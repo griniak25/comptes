@@ -1,6 +1,6 @@
 // Garde la page sur le téléphone : elle s'ouvre instantanément, même sans réseau.
 // À chaque modification d'un fichier, augmenter VERSION : les téléphones se mettent à jour à l'ouverture suivante.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const FICHIERS = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png'];
 const CACHE = 'comptes-' + VERSION;
 
