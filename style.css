@@ -1,4 +1,4 @@
-/* Nos comptes, v6 : style Brioche, couleurs selon la saison */
+/* Nos comptes, v7 : style Brioche, couleurs selon la saison */
 @font-face { font-family: Nunito; src: url(nunito.woff2) format("woff2"); font-weight: 200 1000; font-display: block; }
 
 /* Couleurs communes à toutes les saisons */
@@ -51,7 +51,9 @@ h2 { font-size: 21px; font-weight: 900; line-height: 1.25; margin: 28px 4px 10px
 .solde-titre { color: var(--gris); font-weight: 600; font-size: 15px; text-align: left; }
 .qui { background: var(--carte); border-radius: 99px; padding: 8px 16px; min-height: 40px; font-size: 15px; font-weight: 700; white-space: nowrap; }
 .solde .duo { margin: 14px 24px 0; }
-.solde-bas { display: grid; justify-items: center; margin-top: 2px; }
+.solde-bas { display: grid; justify-items: center; width: 100%; margin-top: 2px; border-radius: 24px; }
+.solde-bas:disabled { cursor: default; }
+.pourquoi { color: var(--gris); font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; margin-top: 4px; }
 .montant-du { font-size: 50px; font-weight: 900; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .sens { color: var(--gris); font-size: 17px; font-weight: 700; }
 .solde-actions { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
@@ -72,7 +74,7 @@ h2 { font-size: 21px; font-weight: 900; line-height: 1.25; margin: 28px 4px 10px
 .champ-montant input:focus { outline: none; border-bottom-color: var(--moi); }
 .champ-montant input::placeholder { color: var(--trait); }
 .champ-montant span { font-size: 34px; font-weight: 700; color: var(--gris); }
-.champ-nom input, .plus select, .plus input[type="text"], .accueil input[type="url"], .accueil input[type="password"], dialog input { width: 100%; background: var(--fond); border: 0; border-radius: 20px; padding: 15px 18px; font-weight: 600; }
+.champ-nom input, .plus select, .plus input[type="text"], .accueil input[type="url"], .accueil input[type="password"], #virement input, .champ { width: 100%; background: var(--fond); border: 0; border-radius: 20px; padding: 15px 18px; font-weight: 600; }
 .champ-nom input { font-size: 18px; }
 .puces { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 10px -16px 0; padding: 2px 16px 4px; min-height: 46px; }
 .puces::-webkit-scrollbar { display: none; }
@@ -118,6 +120,11 @@ summary { color: var(--gris); font-weight: 700; font-size: 15px; padding: 12px 4
 .paiements .gestes button { min-height: 44px; border-radius: 99px; padding: 0 6px; font-size: 15px; font-weight: 800; background: var(--moi-fond); color: var(--moi); }
 .paiements .gestes .discret { background: none; color: var(--gris); }
 
+/* Accès aux autres écrans */
+.outils { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 12px; margin-top: 14px; }
+.outils button { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 76px; padding: 8px 4px; border-radius: 24px; background: var(--carte); font-size: 15px; font-weight: 800; }
+.outils span { font-size: 22px; line-height: 1.2; }
+
 /* Dernières dépenses */
 .aide { color: var(--gris); font-size: 15px; margin: -4px 4px 4px; }
 .liste { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -154,11 +161,65 @@ summary { color: var(--gris); font-weight: 700; font-size: 15px; padding: 12px 4
 dialog { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 480px; border-radius: 36px 36px 0 0; background: var(--carte); color: var(--encre); }
 dialog::backdrop { background: rgba(10, 14, 24, .55); }
 dialog form { padding: 24px 20px calc(14px + var(--bas)); }
-dialog h2 { margin: 0 4px 6px; font-size: 23px; }
-dialog p { color: var(--gris); margin: 0 4px 18px; font-weight: 600; }
-dialog input { font-size: 28px; font-weight: 900; margin-bottom: 16px; font-variant-numeric: tabular-nums; }
-.erreur-virement { color: var(--alerte); margin: -6px 4px 14px; }
+#virement h2 { margin: 0 4px 6px; font-size: 23px; }
+#virement p { color: var(--gris); margin: 0 4px 18px; font-weight: 600; }
+#virement input { font-size: 28px; font-weight: 900; margin-bottom: 16px; font-variant-numeric: tabular-nums; }
+#virement .erreur-virement { color: var(--alerte); margin: -6px 4px 14px; }
 .fermer { width: 100%; min-height: 50px; margin-top: 4px; font-weight: 800; color: var(--gris); }
+
+/* Écrans : détail du solde, bilan, charges fixes, recherche */
+html:has(dialog[open]) { overflow: hidden; }
+#ecran { height: calc(100dvh - var(--haut) - 14px); max-height: none; background: var(--fond); overflow: hidden; }
+#ecran[open] { display: flex; flex-direction: column; }
+.ecran-haut { display: flex; align-items: center; gap: 4px; padding: 14px 12px 8px 20px; }
+.ecran-haut h2 { flex: 1; margin: 0; font-size: 24px; }
+.ecran-haut button { width: 44px; height: 44px; border-radius: 50%; background: var(--carte); font-size: 17px; font-weight: 900; line-height: 1; }
+#ecranRetour { margin: 0 8px 0 -8px; } #ecranRetour::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-left: 5px; border: solid; border-width: 0 0 3px 3px; transform: rotate(45deg); }
+.ecran-contenu { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 4px 12px calc(28px + var(--bas)); }
+.ecran-contenu > * + *, .ecran-zone > * + * { margin-top: 12px; }
+.ecran-contenu h3 { font-size: 17px; font-weight: 800; color: var(--gris); margin: 24px 6px 0; }
+.ecran-contenu h3 + * { margin-top: 8px; }
+.ecran-contenu .message { margin-left: 0; margin-right: 0; }
+.attente { color: var(--gris); font-weight: 700; text-align: center; padding: 60px 20px; }
+.panneau { background: var(--carte); border-radius: 28px; padding: 16px 18px; }
+.panneau > p { font-weight: 600; } .panneau .doux { color: var(--gris); font-size: 15px; }
+.panneau > .grand { font-size: 38px; font-weight: 900; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.action { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; border-radius: 99px; background: var(--encre); color: var(--fond); font-size: 17px; font-weight: 900; }
+.action:disabled { opacity: .6; }
+.action.second { background: var(--carte); color: var(--encre); } .action.danger { background: var(--alerte-fond); color: var(--alerte); }
+.formulaire { display: grid; gap: 16px; } .formulaire fieldset { margin: 0; }
+.formulaire .champ.montant { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+/* Détail du solde : une addition qu'on peut déplier */
+.addition { background: var(--carte); border-radius: 28px; padding: 6px 18px; }
+.addition details, .addition .seule { margin: 0; border-bottom: 2px solid var(--fond); }
+.addition summary, .addition .seule { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 12px 0; color: var(--encre); font-size: 16px; list-style: none; }
+.addition summary::-webkit-details-marker { display: none; }
+.addition b { font-weight: 800; } .addition small { grid-column: 1; color: var(--gris); font-size: 14px; font-weight: 600; }
+.addition summary b::after { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 2px 3px 10px; border: solid var(--gris); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); } .addition details[open] summary b::after { transform: translateY(4px) rotate(-135deg); }
+.addition .nombre { font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.addition ul { list-style: none; padding: 0 0 10px; display: grid; gap: 8px; }
+.addition li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding-left: 12px; font-size: 15px; font-weight: 600; } .addition li .nombre { font-weight: 700; }
+.addition .total { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0 12px; font-size: 19px; font-weight: 900; }
+
+/* Bilan */
+.mois-barres { display: flex; align-items: flex-end; gap: 3px; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: 4px 18px 0; } .mois-barres::-webkit-scrollbar { display: none; }
+.mois-barres button { flex: none; width: 27px; display: grid; justify-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--gris); }
+.mois-barres i { display: block; width: 15px; border-radius: 4px 4px 0 0; background: var(--gris); opacity: .42; }
+.mois-barres button[aria-pressed="true"] { color: var(--encre); font-weight: 900; } .mois-barres button[aria-pressed="true"] i { background: var(--encre); opacity: 1; }
+.mois-barres .an { font-weight: 900; }
+.partage { display: grid; gap: 7px; margin-top: 14px; font-weight: 800; font-size: 15px; }
+.partage > div:first-child { display: flex; gap: 2px; height: 12px; } .partage i { display: block; border-radius: 4px; } .partage i.L { background: #d04c36; } .partage i.A { background: #1f7a75; }
+.partage > div:last-child { display: flex; justify-content: space-between; gap: 12px; }
+.postes { list-style: none; padding: 0; display: grid; gap: 14px; }
+.postes li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 0 12px; align-items: center; }
+.postes .vignette { width: 40px; height: 40px; font-size: 20px; grid-row: span 2; }
+.postes b { font-weight: 800; } .postes .nombre { font-weight: 900; font-variant-numeric: tabular-nums; } .postes small { grid-column: 2 / -1; color: var(--gris); font-size: 14px; }
+.postes .jauge { grid-column: 2 / -1; height: 5px; margin-top: 5px; } .postes .jauge i { display: block; height: 100%; min-width: 3px; border-radius: 3px; background: var(--encre); }
+
+/* Recherche */
+.chercher { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; } .chercher .champ { background: var(--carte); font-size: 18px; } .chercher .action { width: auto; padding: 0 22px; }
+#ecran .puces { margin: 10px -12px 0; padding: 2px 12px 4px; flex-wrap: nowrap; } #ecran .puces button { background: var(--carte); }
 
 /* Première ouverture */
 .accueil { padding: calc(36px + var(--haut)) 20px 32px; max-width: 440px; margin: 0 auto; }
@@ -182,8 +243,8 @@ dialog input { font-size: 28px; font-weight: 900; margin-bottom: 16px; font-vari
 /* Mouvements, seulement en réponse à un geste */
 .ancien { opacity: .6; }
 @media (prefers-reduced-motion: no-preference) {
-  .valider:active, .bouton-virer:active, .puces button:active, .gestes button:active, .seg:active span { transform: scale(.96); }
-  .valider, .bouton-virer, .puces button, .gestes button, .choix span { transition: transform .12s ease-out, background-color .15s, color .15s, opacity .15s; }
+  .valider:active, .action:active, .outils button:active, .bouton-virer:active, .puces button:active, .gestes button:active, .seg:active span { transform: scale(.96); }
+  .valider, .action, .outils button, .bouton-virer, .puces button, .gestes button, .choix span { transition: transform .12s ease-out, background-color .15s, color .15s, opacity .15s; }
   .valider.fait span { animation: pop .28s ease-out; }
   .message:not([hidden]) { animation: descend .22s ease-out; }
   dialog[open] { animation: monte .24s ease-out; }

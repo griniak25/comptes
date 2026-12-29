@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1b2b50">
-<meta name="version" content="v6">
+<meta name="version" content="v7">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -55,10 +55,11 @@
       <button class="qui" id="changer" type="button"></button>
     </div>
     <div class="duo" aria-hidden="true"><span>L</span><span>A</span></div>
-    <div class="solde-bas">
+    <button class="solde-bas" id="ouvrirDetail" type="button" disabled>
       <span class="montant-du" id="soldeMontant">…</span>
       <span class="sens" id="soldeSens"></span>
-    </div>
+      <span class="pourquoi" id="pourquoi" hidden>Voir le détail</span>
+    </button>
     <div class="solde-actions" id="soldeActions" hidden>
       <div class="mois-solde" id="moisSolde" role="group" aria-label="Régler jusqu'à la fin de" hidden></div>
       <button class="bouton-virer" id="ouvrirVirement" type="button" hidden></button>
@@ -115,6 +116,12 @@
     <div class="bas"><div><button class="valider" id="valider" type="button"><span id="validerTexte">Ajouter</span></button></div></div>
   </form>
 
+  <nav class="outils" id="outils" aria-label="Autres écrans" hidden>
+    <button type="button" id="ouvrirBilan"><span aria-hidden="true">📊</span>Bilan</button>
+    <button type="button" id="ouvrirCharges"><span aria-hidden="true">🔁</span>Charges fixes</button>
+    <button type="button" id="ouvrirRecherche"><span aria-hidden="true">🔎</span>Rechercher</button>
+  </nav>
+
   <section class="bloc">
     <h2 id="titreListe" hidden>Dernières dépenses</h2>
     <p class="aide" id="aideListe" hidden>Touche une dépense pour la corriger.</p>
@@ -168,6 +175,15 @@
     <button class="valider" id="validerVirement" type="button" autofocus><span>Noter le virement</span></button>
     <button class="fermer" id="fermerVirement" type="button">Annuler</button>
   </form>
+</dialog>
+
+<dialog id="ecran" aria-labelledby="ecranTitre">
+  <header class="ecran-haut">
+    <button type="button" id="ecranRetour" aria-label="Retour" hidden></button>
+    <h2 id="ecranTitre"></h2>
+    <button type="button" id="ecranFermer" aria-label="Fermer" autofocus>✕</button>
+  </header>
+  <div class="ecran-contenu" id="ecranContenu"></div>
 </dialog>
 
 <script src="app.js"></script>

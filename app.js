@@ -1,4 +1,4 @@
-// v6
+// v7
 (function () {
 'use strict';
 var $ = function (id) { return document.getElementById(id); };
@@ -103,6 +103,7 @@ function ouvrirApp() {
 function afficher(r) {
   if (r.suggestions === undefined && etat) r.suggestions = etat.suggestions;
   etat = r;
+  $('outils').hidden = $('pourquoi').hidden = !(r.version >= 7); $('ouvrirDetail').disabled = !(r.version >= 7);
   majSolde(); majPaiements();
   majMois($('mois').value);
   if ($('categorie').options.length < 2) r.categories.forEach(function (c) { $('categorie').add(new Option(c, c)); });
@@ -142,21 +143,31 @@ function bouton(texte, action, classe) {
 function element(balise, texte, classe) { var e = document.createElement(balise); e.textContent = texte; if (classe) e.className = classe; return e; }
 function majListe() {
   var ul = $('liste'), touchable = etat.recentes.some(function (d) { return d.ligne; }); ul.textContent = '';
-  var moisPrec = '';
-  etat.recentes.slice(0, toutVoir ? 99 : 6).forEach(function (d) {
-    var li = element('li', '', 'depense'), payeur = d.laura ? 'Laura' : 'Alex', dans = document.createElement(d.ligne ? 'button' : 'div');
-    var perso = d.pour === 'Perso' || d.pour === payeur, quoi = element('span', '', 'quoi'), combien = element('span', '', 'combien');
-    var cat = /^([^A-Za-zÀ-ÿ0-9]+)\s(.+)$/.exec(d.categorie) || [0, '•', d.categorie]; // « 🛒 Courses » : l'emoji à part
-    if (d.mois && d.mois !== moisPrec) { moisPrec = d.mois; ul.appendChild(element('li', d.mois.charAt(0).toUpperCase() + d.mois.slice(1).replace(/ \d+$/, ''), 'mois')); }
-    quoi.appendChild(element('b', d.nom)); quoi.appendChild(element('small', cat[2] + (perso ? ', perso' : d.pour && d.pour !== 'Les deux' ? ', pour ' + d.pour : '')));
-    combien.appendChild(element('span', euros.format(d.laura + d.alex), 'somme par-' + payeur)); combien.appendChild(element('small', payeur));
-    dans.appendChild(element('span', cat[1], 'vignette')); dans.appendChild(quoi); dans.appendChild(combien); li.appendChild(dans);
-    if (d.ligne) { dans.type = 'button'; dans.addEventListener('click', function () { setTimeout(function () { editer(d); }); }); tactile(dans); }
-    ul.appendChild(li);
-  });
+  lister(ul, etat.recentes.slice(0, toutVoir ? 99 : 6), editer);
   $('titreListe').hidden = ul.hidden = !etat.recentes.length; $('aideListe').hidden = !touchable;
   $('voirPlus').hidden = toutVoir || etat.recentes.length <= 6;
 }
+
+// Des dépenses en cartes, regroupées par mois. « toucher » : ce qu'on fait si on touche une ligne modifiable.
+function lister(ul, depenses, toucher, avecAnnee) {
+  var moisPrec = '';
+  depenses.forEach(function (d) {
+    var qui = d.laura && d.alex ? 'Laura et Alex' : d.laura ? 'Laura' : 'Alex', perso = d.pour === 'Perso' || d.pour === qui, cat = categorie(d.categorie);
+    if (d.mois && d.mois !== moisPrec) { moisPrec = d.mois; ul.appendChild(element('li', majuscule(avecAnnee ? d.mois : sansAnnee(d.mois)), 'mois')); }
+    ul.appendChild(carte(cat, d.nom, [cat.nom + (perso ? ', perso' : d.pour && d.pour !== 'Les deux' ? ', pour ' + d.pour : ''), d.fixe ? 'charge fixe' : '', avecAnnee ? d.note : ''].filter(String).join(', '),
+      euros.format(d.laura + d.alex), qui, 'par-' + qui.split(' ')[0], d.ligne && toucher ? function () { toucher(d); } : null));
+  });
+}
+function carte(cat, nom, sous, somme, sousSomme, classe, action) {
+  var li = element('li', '', 'depense'), dans = document.createElement(action ? 'button' : 'div'), quoi = element('span', '', 'quoi'), combien = element('span', '', 'combien');
+  quoi.appendChild(element('b', nom)); quoi.appendChild(element('small', sous)); combien.appendChild(element('span', somme, 'somme ' + (classe || ''))); combien.appendChild(element('small', sousSomme));
+  dans.appendChild(element('span', cat.emoji, 'vignette')); dans.appendChild(quoi); dans.appendChild(combien); li.appendChild(dans);
+  if (action) { dans.type = 'button'; dans.addEventListener('click', function () { setTimeout(action); }); tactile(dans); }
+  return li;
+}
+function categorie(c) { var m = /^([^A-Za-zÀ-ÿ0-9]+)\s(.+)$/.exec(c || ''); return { emoji: m ? m[1] : '•', nom: m ? m[2] : c || 'Sans catégorie' }; } // « 🛒 Courses » : l'emoji à part
+function majuscule(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+function sansAnnee(t) { return t.replace(/ \d+$/, ''); }
 
 /* ---- Paiements Apple Pay à trier ---- */
 function majPaiements() {
@@ -366,6 +377,211 @@ function copier(id, texte) {
 copier('copierLien', function () { return 'https://script.google.com/macros/s/' + session.script + '/exec?action=paiement&qui=' + session.qui; });
 copier('copierCode', function () { return session.code; });
 
+/* ==== Écrans ==== */
+var rond = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }), jeton = 0;
+function ouvrirEcran(titre, retour) {
+  $('ecranTitre').textContent = titre; $('ecranRetour').hidden = !retour; $('ecranRetour').onclick = retour || null;
+  var e = $('ecranContenu'); e.textContent = ''; jeton++;
+  if (!$('ecran').open) $('ecran').showModal();
+  e.scrollTop = 0; return e;
+}
+function ajouterA(parent) { [].slice.call(arguments, 1).forEach(function (x) { if (x) parent.appendChild(x); }); return parent; }
+// Charge les données d'un écran ; si on l'a quitté entre-temps, la réponse est ignorée.
+function remplirEcran(e, action, donnees, montrer) {
+  var moi = ++jeton; e.textContent = ''; e.appendChild(element('p', 'Chargement…', 'attente'));
+  serveur(action, donnees).then(function (r) { if (moi === jeton && $('ecran').open) { e.textContent = ''; montrer(r); } }).catch(function (x) {
+    if (moi !== jeton || !$('ecran').open) return;
+    if (x.codeRefuse) { $('ecran').close(); return ouvrirPorte(x.message); }
+    e.textContent = ''; vibrer(MOTIF.erreur);
+    ajouterA(e, bandeau(texteErreur(x), true), bouton('Réessayer', function () { setTimeout(function () { remplirEcran(e, action, donnees, montrer); }); }, 'action second'));
+  });
+}
+function bandeau(texte, erreur, annuler) {
+  var m = element('div', '', 'message' + (erreur ? ' erreur' : '')); m.setAttribute('role', erreur ? 'alert' : 'status');
+  return ajouterA(m, element('span', texte), annuler && bouton('Annuler', annuler));
+}
+function nomMois(cle) { return new Date(cle + '-15T12:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); }
+
+/* ---- D'où vient le solde ---- */
+function ouvrirDetailSolde() {
+  var e = ouvrirEcran("D'où vient ce solde");
+  remplirEcran(e, 'detail', { mois: moisSolde }, function (r) {
+    var sens = r.reste < 0 ? -1 : 1, doit = sens > 0 ? 'Alex' : 'Laura', autre = sens > 0 ? 'Laura' : 'Alex';
+    var signe = function (n) { n = Math.round(n * sens * 100) / 100; return (n < 0 ? '− ' : '+ ') + euros.format(Math.abs(n)); };
+    var haut = element('div', '', 'panneau');
+    ajouterA(haut, element('p', r.reste ? doit + ' doit à ' + autre : 'Vous êtes quittes'), element('p', euros.format(Math.abs(r.reste)), 'grand'), element('p', 'à fin ' + r.nom, 'doux'));
+    var liste = element('div', '', 'addition');
+    r.groupes.forEach(function (g) {
+      var paye = function (verbe) { return 'Laura ' + verbe + ' ' + euros.format(g.laura) + ', Alex ' + euros.format(g.alex); };
+      var titre = { avant: 'Reste à fin ' + sansAnnee(g.nom || ''), charges: 'Charges fixes', partage: 'Dépenses partagées', autre: "Payé pour l'autre", virements: 'Virements déjà faits', ecart: 'Autre différence' }[g.type];
+      var sous = { avant: 'Pas encore réglé', charges: paye('paie'), partage: paye('a payé'), autre: 'Remboursé en entier', virements: g.lignes && g.lignes.length > 1 ? g.lignes.length + ' virements' : 'Un virement', ecart: 'À vérifier dans le tableau' }[g.type];
+      var ligne = g.lignes ? document.createElement('summary') : element('div', '', 'seule');
+      ajouterA(ligne, element('b', titre), element('span', signe(g.du), 'nombre'), element('small', sous));
+      if (!g.lignes) return liste.appendChild(ligne);
+      var ul = document.createElement('ul');
+      g.lignes.slice().sort(function (a, b) { return Math.abs(b.du || b.montant) - Math.abs(a.du || a.montant); }).forEach(function (l) {
+        var li = document.createElement('li');
+        if (g.type === 'virements') ajouterA(li, element('span', l.de + ' ➜ ' + (l.de === 'Alex' ? 'Laura' : 'Alex')), element('span', euros.format(l.montant), 'nombre'), l.date && element('small', new Date(l.date + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })));
+        else ajouterA(li, element('span', l.nom), element('span', signe(l.du), 'nombre'), element('small', (l.laura && l.alex ? 'Laura ' + euros.format(l.laura) + ', Alex ' + euros.format(l.alex) : (l.laura ? 'Laura' : 'Alex') + ' a payé ' + euros.format(l.laura + l.alex)) + (l.pour ? ', pour ' + l.pour : '')));
+        ul.appendChild(li);
+      });
+      liste.appendChild(ajouterA(document.createElement('details'), ligne, ul));
+    });
+    liste.appendChild(ajouterA(element('div', '', 'total'), element('span', r.reste ? doit + ' doit' : 'Quittes'), element('span', euros.format(Math.abs(r.reste)))));
+    var part = r.partAlex === .5 ? 'Vous partagez moitié-moitié.' : 'Vous partagez ' + Math.round(100 * r.partAlex) + ' % pour Alex, ' + Math.round(100 - 100 * r.partAlex) + ' % pour Laura.';
+    ajouterA(e, haut, liste, element('p', part + ' Avec un +, ' + doit + ' doit cette somme à ' + autre + ". Avec un −, c'est l'inverse. Les dépenses perso n'y sont pas.", 'aide'));
+  });
+}
+
+/* ---- Bilan du mois ---- */
+function ouvrirBilan() {
+  var e = ouvrirEcran('Bilan');
+  remplirEcran(e, 'bilan', {}, function (r) {
+    var mois = r.bilan, choisi = mois.length - 1, zone = document.createElement('div'), barres = element('div', '', 'mois-barres'), total = function (m) { return m.laura + m.alex; };
+    var max = Math.max.apply(null, mois.map(total)) || 1;
+    mois.forEach(function (m, i) {
+      var b = document.createElement('button'), barre = document.createElement('i'), janvier = /-01$/.test(m.cle); b.type = 'button';
+      barre.style.height = Math.max(3, Math.round(92 * total(m) / max)) + 'px';
+      ajouterA(b, barre, element('span', janvier ? "'" + m.cle.slice(2, 4) : m.nom.charAt(0).toUpperCase(), janvier ? 'an' : ''));
+      b.setAttribute('aria-label', m.nom + ' : ' + rond.format(total(m))); b.addEventListener('click', function () { choisi = i; setTimeout(montrer); }); barres.appendChild(tactile(b));
+    });
+    var graphe = ajouterA(element('div', '', 'panneau'), barres);
+    ajouterA(e, graphe, zone); barres.scrollLeft = 9999;
+    function montrer() {
+      [].forEach.call(barres.children, function (b, i) { b.setAttribute('aria-pressed', i === choisi); });
+      var m = mois[choisi], avant = mois[choisi - 1], douze = mois.slice(Math.max(0, choisi - 12), choisi), t = total(m), moyenne = function (f) { return douze.reduce(function (s, x) { return s + f(x); }, 0) / (douze.length || 1); };
+      var ecart = avant ? t - total(avant) : 0, compare = douze.length >= 3;
+      zone.textContent = '';
+      var haut = ajouterA(element('div', '', 'panneau'), element('p', majuscule(m.nom)), element('p', euros.format(t), 'grand'));
+      if (choisi === mois.length - 1) haut.appendChild(element('p', 'Mois en cours, pas encore complet.', 'doux'));
+      if (avant) haut.appendChild(element('p', Math.abs(ecart) < 1 ? 'Pareil qu\'en ' + sansAnnee(avant.nom) + '.' : rond.format(Math.abs(ecart)) + (ecart > 0 ? ' de plus' : ' de moins') + " qu'en " + sansAnnee(avant.nom) + (compare ? '. Moyenne des ' + douze.length + ' mois précédents : ' + rond.format(moyenne(total)) + '.' : '.'), 'doux'));
+      if (t > 0) {
+        var partage = element('div', '', 'partage'), trait = document.createElement('div'), L = element('i', '', 'L'), A = element('i', '', 'A');
+        L.style.width = 100 * Math.max(0, m.laura) / t + '%'; A.style.width = 100 * Math.max(0, m.alex) / t + '%';
+        ajouterA(partage, ajouterA(trait, L, A), ajouterA(document.createElement('div'), element('span', 'Laura ' + rond.format(m.laura)), element('span', 'Alex ' + rond.format(m.alex)))); haut.appendChild(partage);
+      }
+      var postes = r.categories.map(function (c, k) { return { cat: categorie(c), somme: m.cats[k], habitude: moyenne(function (x) { return x.cats[k]; }) }; });
+      var avec = postes.filter(function (p) { return p.somme; }).sort(function (a, b) { return b.somme - a.somme; }), sans = postes.filter(function (p) { return !p.somme && compare && p.habitude >= 20; }).sort(function (a, b) { return b.habitude - a.habitude; });
+      var ul = element('ul', '', 'postes'), plus = avec.length ? Math.max(avec[0].somme, 1) : 1;
+      avec.forEach(function (p) {
+        var d = p.somme - p.habitude, jauge = element('div', '', 'jauge'), i = document.createElement('i'); i.style.width = Math.max(0, 100 * p.somme / plus) + '%';
+        var texte = !compare ? '' : p.habitude < 1 ? 'Rien d\'habitude' : Math.abs(d) < Math.max(8, p.habitude * .1) ? 'Comme d\'habitude' : rond.format(Math.abs(d)) + (d > 0 ? ' de plus' : ' de moins') + ' que d\'habitude';
+        ul.appendChild(ajouterA(document.createElement('li'), element('span', p.cat.emoji, 'vignette'), element('b', p.cat.nom), element('span', euros.format(p.somme), 'nombre'), element('small', texte), ajouterA(jauge, i)));
+      });
+      ajouterA(zone, haut, element('h3', 'Par catégorie'), ajouterA(element('div', '', 'panneau'), avec.length ? ul : element('p', 'Rien de noté ce mois-ci.')));
+      if (sans.length) zone.appendChild(element('p', 'Rien ce mois-ci en ' + sans.map(function (p) { return p.cat.nom + ' (' + rond.format(p.habitude) + ' d\'habitude)'; }).join(', ') + '.', 'aide'));
+      if (m.perso) zone.appendChild(ajouterA(element('div', '', 'panneau'), element('p', 'Tes dépenses perso : ' + euros.format(m.perso)), element('p', 'À part, hors du total. Toi seul' + (session.qui === 'Laura' ? 'e' : '') + ' les vois ici.', 'doux')));
+      if (compare) zone.appendChild(element('p', '« D\'habitude » : la moyenne des ' + douze.length + ' mois précédents.', 'aide'));
+    }
+    zone.className = 'ecran-zone'; montrer();
+  });
+}
+
+/* ---- Charges fixes ---- */
+var charges = null, essaiCharge = null;
+function ouvrirCharges() { var e = ouvrirEcran('Charges fixes'); remplirEcran(e, 'charges', {}, function (r) { charges = r; montrerCharges(); }); }
+function montrerCharges(message) {
+  var e = ouvrirEcran('Charges fixes'), par = function (etats) { return charges.charges.filter(function (c) { return etats.indexOf(c.etat) >= 0; }); };
+  var encours = par(['encours', 'incomplete']), somme = function (qui) { return encours.reduce(function (t, c) { return t + (c.etat === 'encours' && c.payeur === qui && c.pour !== 'Perso' && c.pour !== qui ? c.montant : 0); }, 0); };
+  if (message) e.appendChild(message);
+  ajouterA(e, ajouterA(element('div', '', 'panneau'), element('p', 'En commun, chaque mois'), element('p', euros.format(somme('Laura') + somme('Alex')), 'grand'), element('p', 'Laura paie ' + euros.format(somme('Laura')) + ', Alex ' + euros.format(somme('Alex')) + '.', 'doux')),
+    bouton('Ajouter une charge', function () { setTimeout(function () { formulaireCharge(null); }); }, 'action'));
+  [['En cours', encours], ['À venir', par(['avenir'])], ['Terminées', par(['terminee'])]].forEach(function (s) {
+    if (!s[1].length) return;
+    var ul = element('ul', '', 'liste');
+    s[1].slice().sort(function (a, b) { return b.montant - a.montant; }).forEach(function (c) {
+      var perso = c.pour === 'Perso' || c.pour === c.payeur, quand = c.etat === 'incomplete' ? 'sans date de début, pas comptée' : c.etat === 'avenir' ? 'dès ' + nomMois(c.debut) : c.fin ? "jusqu'à fin " + nomMois(c.fin) : '';
+      ul.appendChild(carte(categorie(c.categorie), c.nom, [perso ? 'Perso' : c.pour && c.pour !== 'Les deux' ? 'Pour ' + c.pour : '', quand].filter(String).join(', ') || categorie(c.categorie).nom, euros.format(c.montant), c.payeur, 'par-' + c.payeur, c.etat === 'terminee' ? null : function () { formulaireCharge(c); }));
+    });
+    ajouterA(e, element('h3', s[0]), ul);
+  });
+}
+function champ(texte, e) { var l = element('label', '', 'groupe'); return ajouterA(l, element('span', texte, 'intitule'), e); }
+function saisie(valeur, montant) { var i = element('input', '', 'champ' + (montant ? ' montant' : '')); i.value = valeur || ''; i.autocomplete = 'off'; if (montant) { i.inputMode = 'decimal'; i.maxLength = 9; i.placeholder = '0,00'; } else i.maxLength = 60; return i; }
+function menu(options, valeur) { var s = element('select', '', 'champ'); options.forEach(function (o) { s.add(new Option(o[1], o[0], false, o[0] === valeur)); }); return s; }
+function segments(titre, nom, options, valeur, change) {
+  var f = document.createElement('fieldset'), z = element('div', '', 'choix'); ajouterA(f, element('legend', titre), z);
+  options.forEach(function (o) {
+    var s = element('div', '', 'seg'), l = document.createElement('label'), i = document.createElement('input'); i.type = 'radio'; i.name = nom; i.value = o[0]; i.checked = o[0] === valeur;
+    ajouterA(z, ajouterA(s, ajouterA(l, i, element('span', o[1])))); tactile(s, function () { if (!i.checked) { i.checked = true; change && change(); } }); i.addEventListener('change', function () { change && change(); });
+  });
+  f.lire = function () { var c = z.querySelector(':checked'); return c ? c.value : ''; };
+  f.nommer = function (v, t) { z.querySelector('[value="' + v + '"]').nextSibling.textContent = t; };
+  return f;
+}
+function formulaireCharge(c) {
+  var e = ouvrirEcran(c ? c.nom : 'Nouvelle charge', function () { setTimeout(montrerCharges); }), autreDe = function (q) { return q === 'Laura' ? 'Alex' : 'Laura'; };
+  var suite = c && charges.charges.some(function (x) { return x !== c && x.nom.toLowerCase() === c.nom.toLowerCase() && x.debut > c.debut; });
+  var nom = saisie(''), montant = saisie(c ? c.montant.toFixed(2).replace('.', ',') : '', true), cat = menu([['', "Automatique, d'après le nom"]].concat(etat.categories.map(function (x) { return [x, x]; })), '');
+  var payeur = segments('Payée par', 'chPayeur', [['Laura', 'Laura'], ['Alex', 'Alex']], c ? c.payeur : session.qui, maj);
+  var pour = segments('Pour qui ?', 'chPour', [['deux', 'Nous deux'], ['perso', ''], ['autre', '']], !c || !c.pour || c.pour === 'Les deux' ? 'deux' : c.pour === 'Perso' || c.pour === c.payeur ? 'perso' : 'autre', maj);
+  var mois = charges.moisCharges.filter(function (m) { return !c || ((!c.debut || m.cle >= c.debut) && (!c.fin || m.cle <= c.fin)); }), courant = c && c.etat === 'avenir' ? c.debut : charges.courant;
+  var depuis = menu(mois.map(function (m) { return [m.cle, majuscule(m.nom) + (m.actuel ? ' (ce mois-ci)' : '')]; }), courant), aide = element('p', '', 'aide');
+  depuis.addEventListener('change', maj);
+  function maj() {
+    var p = payeur.lire(), a = autreDe(p); pour.nommer('perso', p === session.qui ? 'Moi seul' + (p === 'Laura' ? 'e' : '') : p + ' seul' + (p === 'Laura' ? 'e' : '')); pour.nommer('autre', a === session.qui ? 'Moi' : a);
+    aide.textContent = !c || !c.debut || depuis.value === c.debut ? '' : "Jusqu'à fin " + mois.concat(charges.moisCharges).map(function (m) { return m.cle; }).concat([c.debut]).filter(function (k) { return k < depuis.value; }).sort().slice(-1).map(nomMois)[0] + ', rien ne change : ' + euros.format(c.montant) + ' par mois.';
+  }
+  maj();
+  var erreur = element('div', ''), zone = element('div', '', 'panneau formulaire');
+  var valider = bouton(c ? 'Enregistrer le changement' : 'Ajouter la charge', function () {
+    var p = payeur.lire(), q = pour.lire(), x = { nom: c ? c.nom : nom.value.trim(), montant: enNombre(montant.value), payeur: p, pour: q === 'deux' ? '' : q === 'perso' ? 'Perso' : autreDe(p), categorie: c ? '' : cat.value, debut: depuis.value };
+    if (!x.nom) return refuser('Il manque le nom de la charge.'); if (!x.montant) return refuser("Le montant n'est pas valable.");
+    var pourAvant = c && (c.pour === 'Les deux' ? '' : c.pour === c.payeur ? 'Perso' : c.pour);
+    if (c && x.montant === c.montant && x.payeur === c.payeur && x.pour === pourAvant && (c.etat !== 'avenir' || x.debut === c.debut)) return refuser("Rien n'a changé.");
+    envoyerCharge(c ? 'changerCharge' : 'ajouterCharge', c ? { ligne: c.ligne, avant: c } : {}, x, c ? 'Changement noté : ' + c.nom + ', ' + euros.format(x.montant) + ' dès ' + nomMois(x.debut) + '.' : 'Ajoutée : ' + x.nom + ', ' + euros.format(x.montant) + ' par mois dès ' + nomMois(x.debut) + '.');
+  }, 'action');
+  ajouterA(zone, !c && champ('Nom', nom), champ('Montant par mois, en euros', montant), payeur, pour, !c && champ('Catégorie', cat), champ('À partir de', depuis), aide, valider);
+  ajouterA(e, erreur, zone);
+  if (c && c.etat === 'avenir') e.appendChild(bouton('Supprimer cette charge', function () { envoyerCharge('supprimerCharge', { ligne: c.ligne, avant: c }, null, 'Supprimée : ' + c.nom + '.'); }, 'action danger'));
+  else if (c && c.fin && !suite) ajouterA(e, element('p', "Elle s'arrête fin " + nomMois(c.fin) + '.', 'aide'), bouton('Finalement, la garder', function () { envoyerCharge('arreterCharge', { ligne: c.ligne, avant: c, fin: '' }, null, c.nom + ' continue.'); }, 'action second'));
+  else if (c && !c.fin && c.debut) {
+    var fin = menu(charges.moisCharges.filter(function (m) { return m.cle >= c.debut; }).map(function (m) { return [m.cle, 'Fin ' + m.nom + (m.actuel ? ' (ce mois-ci)' : '')]; }), charges.courant);
+    ajouterA(e, element('h3', 'Arrêter cette charge'), ajouterA(element('div', '', 'panneau formulaire'), champ('Dernier mois compté', fin), bouton('Arrêter la charge', function () { envoyerCharge('arreterCharge', { ligne: c.ligne, avant: c, fin: fin.value }, null, c.nom + " s'arrête fin " + nomMois(fin.value) + '.'); }, 'action danger')));
+  } else if (suite) e.appendChild(element('p', 'Elle change déjà après fin ' + nomMois(c.fin) + '.', 'aide'));
+  function refuser(t) { erreur.textContent = ''; erreur.appendChild(bandeau(t, true)); vibrer(MOTIF.erreur); $('ecranContenu').scrollTop = 0; }
+  function envoyerCharge(action, donnees, x, texte) {
+    if (envoi) return;
+    var empreinte = JSON.stringify([action, donnees, x]); if (!essaiCharge || essaiCharge.empreinte !== empreinte) essaiCharge = { empreinte: empreinte, id: nouvelId() };
+    var id = essaiCharge.id; donnees = Object.assign({ id: id }, donnees); if (x) donnees.charge = Object.assign({ id: id }, x);
+    var boutons = [].slice.call($('ecranContenu').querySelectorAll('.action')); envoi = true; boutons.forEach(function (b) { b.disabled = true; }); erreur.textContent = '';
+    serveur(action, donnees).then(function (r) {
+      essaiCharge = null; recevoirCharges(r); vibrer(MOTIF.reussi);
+      if ($('ecran').open) montrerCharges(bandeau(texte, false, function () { setTimeout(function () { annulerCharge(id); }); }));
+    }).catch(function (y) { if (y.codeRefuse) { $('ecran').close(); return ouvrirPorte(y.message); } refuser(texteErreur(y)); }).then(function () { envoi = null; boutons.forEach(function (b) { b.disabled = false; }); });
+  }
+}
+function recevoirCharges(r) { charges = { charges: r.charges, moisCharges: r.moisCharges, courant: r.courant }; delete r.charges; delete r.moisCharges; afficher(r); memoriser(); }
+function annulerCharge(id) {
+  if (envoi) return; envoi = true;
+  serveur('annulerCharge', { id: id }).then(function (r) { recevoirCharges(r); vibrer(MOTIF.reussi); if ($('ecran').open) montrerCharges(bandeau("C'est annulé.")); })
+    .catch(function (y) { vibrer(MOTIF.erreur); if ($('ecran').open) montrerCharges(bandeau(texteErreur(y), true)); }).then(function () { envoi = null; });
+}
+
+/* ---- Recherche ---- */
+function ouvrirRecherche() {
+  var e = ouvrirEcran('Rechercher'), i = saisie(''), z = element('div', '', 'ecran-zone'), puces = element('div', '', 'puces');
+  i.type = 'search'; i.placeholder = 'Train, Carrefour, 43,50…'; i.enterKeyHint = 'search'; i.setAttribute('aria-label', 'Nom, note, catégorie ou montant');
+  i.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); lancer(); } });
+  (etat.suggestions || []).slice(0, 10).forEach(function (s) { puces.appendChild(bouton(s, function () { i.value = s; setTimeout(lancer); })); });
+  ajouterA(e, ajouterA(element('div', '', 'chercher'), i, bouton('Chercher', function () { setTimeout(lancer); }, 'action')), puces, z);
+  z.appendChild(element('p', "Cherche dans toutes vos dépenses depuis avril 2022 : un nom, une catégorie ou un montant.", 'aide'));
+  i.focus();
+  function lancer() {
+    var texte = i.value.trim(); i.blur(); if (!texte) return i.focus();
+    remplirEcran(z, 'chercher', { texte: texte }, function (r) {
+      if (!r.nombre) return z.appendChild(element('p', 'Rien trouvé pour « ' + r.texte + ' ». Essaie un mot plus court.', 'attente'));
+      z.appendChild(ajouterA(element('div', '', 'panneau'), element('p', r.nombre > 1 ? r.nombre + ' dépenses' : 'Une dépense'), element('p', euros.format(r.total), 'grand'), element('p', (r.nombre > 1 ? 'Depuis ' : 'En ') + nomMois(r.premier) + '.', 'doux')));
+      var ul = element('ul', '', 'liste'); lister(ul, r.resultats.map(function (d) { d.mois = nomMois(d.cle); return d; }), null, true); z.appendChild(ul);
+      if (r.nombre > r.resultats.length) z.appendChild(element('p', 'Seules les ' + r.resultats.length + ' plus récentes sont affichées. Le total compte tout.', 'aide'));
+    });
+  }
+}
+[['ouvrirDetail', ouvrirDetailSolde], ['ouvrirBilan', ouvrirBilan], ['ouvrirCharges', ouvrirCharges], ['ouvrirRecherche', ouvrirRecherche], ['ecranFermer', function () { $('ecran').close(); }], ['ecranRetour', function () {}]]
+  .forEach(function (x) { tactile($(x[0])).addEventListener('click', function () { if (!this.disabled) x[1](); }); });
+$('ecran').addEventListener('click', function (ev) { if (ev.target === this) this.close(); });
+$('ecran').addEventListener('close', function () { jeton++; $('ecranContenu').textContent = ''; });
+
 /* ---- Apparence : le choix reste sur ce téléphone, saison.js l'applique ---- */
 function majApparence() {
   var choix = Apparence.lire();
@@ -377,11 +593,13 @@ majApparence();
 
 /* ---- Données de démonstration ---- */
 var demo = (function () {
-  var c = moisCourant(), n = 3, e = { ok: true, soldeAffiche: c, soldes: [{ cle: c, nom: 'ce mois-ci', reste: 120 }], titre: '', aVirer: 120, sens: '', partAlex: .5,
+  var c = moisCourant(), n = 3, e = { ok: true, version: 7, soldeAffiche: c, soldes: [{ cle: c, nom: 'ce mois-ci', reste: 120 }], titre: '', aVirer: 120, sens: '', partAlex: .5,
     categories: ['🛒 Courses', '🍔 Restos et livraisons', '🎡 Loisirs', '📦 Divers'], mois: [{ cle: c, nom: 'ce mois-ci', actuel: true }],
     suggestions: ['Carrefour', 'Essence', 'Péage', 'Mcdo', 'Lidl', 'Sushi'], aTrier: [{ id: 'pay_demo', nom: 'Boulangerie', pour: '', categorie: '', montant: 7.4, quand: Date.now() - 36e5 }],
     recentes: [{ ligne: 1, nom: 'Exemple de courses', laura: 0, alex: 42.5, pour: '', categorie: '🛒 Courses', note: '', moisCle: c, mois: 'ce mois-ci' }] };
   var copie = function () { return JSON.parse(JSON.stringify(e)); };
+  var avantCh = '', ch = [{ ligne: 101, nom: 'Loyer', montant: 500, payeur: 'Laura', pour: '', categorie: '🏠 Logement', debut: '2026-01', fin: '', etat: 'encours' }, { ligne: 102, nom: 'Internet', montant: 100, payeur: 'Alex', pour: '', categorie: '💡 Énergie', debut: '2026-01', fin: '', etat: 'encours' }];
+  var lesCharges = function (r) { r.charges = JSON.parse(JSON.stringify(ch)); r.courant = c; r.moisCharges = []; for (var k = 0; k < 7; k++) { var d = new Date(); d.setDate(15); d.setMonth(d.getMonth() + k); r.moisCharges.push({ cle: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2), nom: d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }), actuel: !k }); } return r; };
   var ligne = function (d, l) { return { ligne: l, nom: d.nom, laura: d.payeur === 'Laura' ? d.montant : 0, alex: d.payeur === 'Alex' ? d.montant : 0, pour: d.pour, categorie: d.categorie || '📦 Divers', categorieChoisie: !!d.categorie, note: d.note, moisCle: c, mois: 'ce mois-ci' }; };
   return { charger: copie,
     ajouter: function (q) { var x = ligne(q.depense, n++); e.recentes.unshift(x); e.aTrier = e.aTrier.filter(function (p) { return p.id !== q.depense.paiement; }); var r = copie(); r.ajout = { ligne: x.ligne, nom: x.nom, montant: q.depense.montant, categorie: x.categorie }; return r; },
@@ -389,7 +607,16 @@ var demo = (function () {
     modifier: function (q) { e.recentes = e.recentes.map(function (x) { return x.ligne === q.ligne ? ligne(q.depense, q.ligne) : x; }); return copie(); },
     supprimer: function (q) { e.recentes = e.recentes.filter(function (x) { return x.ligne !== q.ligne; }); return copie(); },
     ignorer: function () { e.aTrier = []; return copie(); }, paiement: function (q) { e.aTrier = [{ id: 'pay_demo', nom: q.commercant, pour: '', categorie: '', montant: q.montant, quand: Date.now() }]; return { ok: true }; },
-    virer: function (q) { e.soldes[0].reste = 0; var r = copie(); r.virement = q.virement; return r; }, annulerVirement: function () { e.soldes[0].reste = 120; return copie(); } };
+    virer: function (q) { e.soldes[0].reste = 0; var r = copie(); r.virement = q.virement; return r; }, annulerVirement: function () { e.soldes[0].reste = 120; return copie(); },
+    detail: function () { return { ok: true, nom: 'ce mois-ci', reste: 120, partAlex: .5, groupes: [{ type: 'charges', du: 200, laura: 500, alex: 100, lignes: [{ nom: 'Loyer', laura: 500, alex: 0, du: 250 }, { nom: 'Internet', laura: 0, alex: 100, du: -50 }] }, { type: 'partage', du: -80, laura: 40, alex: 200, lignes: [{ nom: 'Courses', laura: 40, alex: 0, du: 20 }, { nom: 'Restaurant', laura: 0, alex: 200, du: -100 }] }] }; },
+    bilan: function () { var b = []; for (var k = 23; k >= 0; k--) { var d = new Date(); d.setDate(15); d.setMonth(d.getMonth() - k); var x = [280 + 60 * Math.sin(k), 150 + 50 * Math.cos(k), k % 3 ? 0 : 60, 30]; b.push({ cle: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2), nom: d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }), laura: 260, alex: x[0] + x[1] + x[2] + x[3] - 260, cats: x, perso: k ? 0 : 25 }); } return { ok: true, categories: e.categories, bilan: b }; },
+    chercher: function (q) { var t = e.recentes.filter(function (x) { return simple(x.nom).indexOf(simple(q.texte)) >= 0; }).map(function (x) { return Object.assign({ cle: c }, x); }); return { ok: true, texte: q.texte, nombre: t.length, total: t.reduce(function (s, x) { return s + x.laura + x.alex; }, 0), premier: c, resultats: t }; },
+    charges: function () { return lesCharges({ ok: true }); },
+    ajouterCharge: function (q) { avantCh = JSON.stringify(ch); ch.push(Object.assign({ ligne: n++, fin: '', etat: q.charge.debut > c ? 'avenir' : 'encours' }, q.charge)); return lesCharges(copie()); },
+    changerCharge: function (q) { avantCh = JSON.stringify(ch); ch.forEach(function (x) { if (x.ligne === q.ligne) { x.montant = q.charge.montant; x.payeur = q.charge.payeur; x.pour = q.charge.pour; } }); return lesCharges(copie()); },
+    arreterCharge: function (q) { avantCh = JSON.stringify(ch); ch.forEach(function (x) { if (x.ligne === q.ligne) x.fin = q.fin; }); return lesCharges(copie()); },
+    supprimerCharge: function (q) { avantCh = JSON.stringify(ch); ch = ch.filter(function (x) { return x.ligne !== q.ligne; }); return lesCharges(copie()); },
+    annulerCharge: function () { ch = JSON.parse(avantCh); return lesCharges(copie()); } };
 })();
 
 /* ---- Démarrage : dernier état connu tout de suite, puis mise à jour ---- */
@@ -409,7 +636,7 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 if ('serviceWorker' in navigator && !DEMO) {
   // Nouvelle version installée : on recharge tout de suite, sauf si une saisie est en cours.
   if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', function () {
-    if (!envoi && !edition && !$('montant').value && !$('nom').value && !$('virement').open && $('porte').hidden) location.reload();
+    if (!envoi && !edition && !$('montant').value && !$('nom').value && !$('virement').open && !$('ecran').open && $('porte').hidden) location.reload();
   });
   navigator.serviceWorker.register('sw.js');
 }
