@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1b2b50">
-<meta name="version" content="v8">
+<meta name="version" content="v9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -49,16 +49,18 @@
 </main>
 
 <main class="page" id="app" hidden>
+  <div class="message" id="message" role="status" hidden><span></span><button type="button" hidden>Annuler</button></div>
+
+  <section class="onglet" id="p-accueil">
   <header class="solde">
     <div class="solde-haut">
       <span class="solde-titre" id="soldeTitre">Chargement…</span>
       <button class="qui" id="changer" type="button"></button>
     </div>
-    <div class="duo" aria-hidden="true"><span>L</span><span>A</span></div>
     <button class="solde-bas" id="ouvrirDetail" type="button" disabled>
+      <span class="duo" aria-hidden="true"><span>L</span><span>A</span></span>
       <span class="montant-du" id="soldeMontant">…</span>
-      <span class="sens" id="soldeSens"></span>
-      <span class="pourquoi" id="pourquoi" hidden>Voir le détail</span>
+      <span class="sens"><span id="soldeSens"></span> <span class="pourquoi" id="pourquoi" hidden>Voir le détail</span></span>
     </button>
     <div class="solde-actions" id="soldeActions" hidden>
       <div class="mois-solde" id="moisSolde" role="group" aria-label="Régler jusqu'à la fin de" hidden></div>
@@ -66,16 +68,14 @@
     </div>
   </header>
 
-  <div class="message" id="message" role="status" hidden><span></span><button type="button" hidden>Annuler</button></div>
-
   <section class="bloc" id="trier" hidden>
     <h2>À trier <span class="compte" id="trierNombre"></span></h2>
     <ul class="paiements" id="paiements"></ul>
     <button class="voir-plus" id="trierPlus" type="button" hidden><span id="trierPlusTexte"></span></button>
   </section>
 
+  <div id="placeFormulaire">
   <form id="formulaire" autocomplete="off" novalidate>
-    <div class="edition" id="edition" hidden><span id="editionTexte"></span><button type="button" id="quitterEdition">Fermer</button></div>
     <div class="champ-montant">
       <input id="montant" inputmode="decimal" placeholder="0,00" aria-label="Montant en euros" maxlength="9" enterkeyhint="next">
       <span aria-hidden="true">€</span>
@@ -113,26 +113,56 @@
       </div>
     </details>
     <button class="supprimer" id="supprimer" type="button" hidden>Supprimer cette dépense</button>
-    <div class="bas"><div><button class="valider" id="valider" type="button"><span id="validerTexte">Ajouter</span></button></div></div>
+    <div class="bas"><button class="valider" id="valider" type="button"><span id="validerTexte">Ajouter</span></button></div>
   </form>
-
-  <nav class="outils" id="outils" aria-label="Autres écrans" hidden>
-    <button type="button" id="ouvrirBilan"><span aria-hidden="true">📊</span>Bilan</button>
-    <button type="button" id="ouvrirCharges"><span aria-hidden="true">🔁</span>Charges fixes</button>
-    <button type="button" id="ouvrirRecherche"><span aria-hidden="true">🔎</span>Rechercher</button>
-    <button type="button" id="ouvrirJournal" hidden><span aria-hidden="true">📜</span>Modifications</button>
-  </nav>
-
-  <section class="bloc">
-    <h2 id="titreListe" hidden>Dernières dépenses</h2>
-    <p class="aide" id="aideListe" hidden>Touche une dépense pour la corriger.</p>
-    <ul class="liste" id="liste" hidden></ul>
-    <button class="voir-plus" id="voirPlus" type="button" hidden>Voir les précédentes</button>
+  </div>
   </section>
 
-  <section class="bloc" id="applePay" hidden>
-    <details class="reglage">
-      <summary>Saisie automatique avec Apple Pay</summary>
+  <section class="onglet" id="p-depenses" hidden>
+    <h1>Dépenses</h1>
+    <form class="chercher" id="formRecherche" role="search">
+      <input class="champ" type="search" id="recherche" placeholder="Nom ou montant" aria-label="Nom, note, catégorie ou montant" enterkeyhint="search" autocomplete="off" maxlength="60">
+      <button class="action" type="submit" id="lancerRecherche"><span>Chercher</span></button>
+    </form>
+    <div id="resultats"></div>
+    <div id="recentes">
+      <p class="aide" id="aideListe" hidden>Touche une dépense pour la corriger.</p>
+      <ul class="liste" id="liste" hidden></ul>
+      <p class="aide" id="finListe">Pour une dépense plus ancienne, utilise la recherche : elle remonte jusqu'à avril 2022. Pour la corriger, passe par le tableau.</p>
+    </div>
+  </section>
+
+  <section class="onglet" id="p-bilan" hidden><h1>Bilan</h1><div class="ecran-zone" id="bilanContenu"></div></section>
+  <section class="onglet" id="p-charges" hidden><h1>Charges fixes</h1><div class="ecran-zone" id="chargesContenu"></div></section>
+
+  <section class="onglet" id="p-plus" hidden>
+    <h1>Plus</h1>
+    <div class="menu">
+      <button type="button" id="ouvrirJournal"><b>Modifications</b><small>Qui a ajouté, corrigé ou supprimé quoi</small></button>
+      <button type="button" id="ouvrirApplePay" hidden><b>Saisie automatique avec Apple Pay</b><small>Régler le raccourci sur cet iPhone</small></button>
+      <button type="button" id="changer2"><b>Connexion</b><small id="quiEstLa"></small></button>
+    </div>
+    <fieldset class="apparence">
+      <legend>Apparence</legend>
+      <div class="choix">
+        <div class="seg"><label><input type="radio" name="apparence" value="auto"><span>Automatique</span></label></div>
+        <div class="seg"><label><input type="radio" name="apparence" value="clair"><span>Clair</span></label></div>
+        <div class="seg"><label><input type="radio" name="apparence" value="sombre"><span>Sombre</span></label></div>
+      </div>
+      <p class="aide" id="aideApparence"></p>
+    </fieldset>
+  </section>
+</main>
+
+<nav class="barre" id="barre" aria-label="Pages" hidden>
+  <button type="button" data-onglet="accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19z"/><path d="M12 11v6M9 14h6"/></svg><span>Accueil</span></button>
+  <button type="button" data-onglet="depenses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500h12v17l-2-1.500-2 1.500-2-1.500-2 1.500-2-1.500-2 1.500z"/><path d="M9.500 8.500h5M9.500 12.500h5"/></svg><span>Dépenses</span></button>
+  <button type="button" data-onglet="bilan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 20v-7M12 20V4.500M18.500 20v-10"/></svg><span>Bilan</span></button>
+  <button type="button" data-onglet="charges"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 9A8 8 0 0 0 5.200 7.500M4.500 15a8 8 0 0 0 14.300 1.500"/><path d="M5 3.500v4.200h4.200M19 20.500v-4.200h-4.200"/></svg><span>Charges</span></button>
+  <button type="button" data-onglet="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 12h.01M12 12h.01M18.500 12h.01"/></svg><span>Plus</span></button>
+</nav>
+
+<template id="aideApplePay"><div class="panneau reglage">
       <p>Chaque paiement fait avec l'iPhone arrive dans « À trier ». À régler une fois, dans l'app <b>Raccourcis</b>&nbsp;:</p>
       <div class="copies"><button class="copier" id="copierLien" type="button">Copier mon lien</button><button class="copier" id="copierCode" type="button">Copier mon code</button></div>
       <ol>
@@ -150,21 +180,7 @@
         <li>Teste avec ▶ et autorise script.google.com. «&nbsp;Montant illisible&nbsp;» est la bonne réponse&nbsp;: il n'y a pas encore de vrai paiement.</li>
       </ol>
       <p>Ne partage ni ce raccourci ni son contenu&nbsp;: ton code secret est dedans. Laura et Alex ont chacun leur lien.</p>
-    </details>
-  </section>
-
-  <section class="bloc">
-    <fieldset class="apparence">
-      <legend>Apparence</legend>
-      <div class="choix">
-        <div class="seg"><label><input type="radio" name="apparence" value="auto"><span>Automatique</span></label></div>
-        <div class="seg"><label><input type="radio" name="apparence" value="clair"><span>Clair</span></label></div>
-        <div class="seg"><label><input type="radio" name="apparence" value="sombre"><span>Sombre</span></label></div>
-      </div>
-      <p class="aide" id="aideApparence"></p>
-    </fieldset>
-  </section>
-</main>
+</div></template>
 
 <dialog id="virement" aria-labelledby="virementTitre">
   <form method="dialog" id="formVirement">
