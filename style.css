@@ -1,4 +1,4 @@
-/* Nos comptes, v10 : style Brioche, couleurs selon la saison */
+/* Nos comptes, v11 : style Brioche, couleurs selon la saison */
 @font-face { font-family: Nunito; src: url(nunito.woff2) format("woff2"); font-weight: 200 1000; font-display: block; }
 
 /* Couleurs communes à toutes les saisons */
@@ -60,8 +60,8 @@ h2 { font-size: 21px; font-weight: 900; line-height: 1.25; margin: 28px 4px 10px
 .duo { position: relative; display: grid; grid-template-columns: 58px 1fr 58px; align-items: center; }
 .duo > span { width: 58px; height: 58px; border-radius: 50%; line-height: 58px; text-align: center; font-weight: 900; font-size: 26px; color: #fff; background: #d04c36; }
 .duo > span:last-child { order: 3; background: #1f7a75; }
-.duo::after { content: ""; order: 2; height: 26px; border-top: 4px dotted var(--gris); border-radius: 50%; margin: 18px 8px 0; }
-.duo::before { content: ""; position: absolute; left: 50%; top: -6px; width: 54px; height: 54px; margin-left: -27px; border-radius: 50%; background: var(--motif) center / 46px no-repeat, var(--fond); }
+.duo::after { content: ""; order: 2; clip-path: inset(0 0 50%); /* Safari trace aussi le bas de l'arc, très fin */ height: 26px; border-top: 4px dotted var(--gris); border-radius: 50%; margin: 18px 8px 0; }
+.duo::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -6px; width: 54px; height: 54px; margin-left: -27px; border-radius: 50%; background: var(--motif) center / 46px no-repeat, var(--fond); }
 
 /* Solde : tout tient entre vos deux initiales */
 .solde { padding: 12px 16px 0; text-align: center; }
@@ -75,7 +75,7 @@ h2 { font-size: 21px; font-weight: 900; line-height: 1.25; margin: 28px 4px 10px
 .solde .duo::after { margin: 0 6px; height: 24px; align-self: start; border-top-width: 3px; }
 .solde .duo::before { top: -12px; width: 42px; height: 36px; margin-left: -21px; background-size: 32px, auto; }
 .montant-du { position: relative; font-size: 44px; font-weight: 900; line-height: 1.12; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.sens { color: var(--gris); font-size: 16px; font-weight: 700; margin-top: 4px; }
+.sens { color: var(--gris); font-size: 16px; font-weight: 700; margin-top: 2px; }
 .pourquoi { text-decoration: underline; text-underline-offset: 3px; margin-left: 6px; }
 .solde-actions { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; }
 .mois-solde { display: flex; background: var(--carte); border-radius: 99px; padding: 3px; }
@@ -91,7 +91,7 @@ h2 { font-size: 21px; font-weight: 900; line-height: 1.25; margin: 28px 4px 10px
 #app > .message { position: fixed; z-index: 7; top: calc(8px + var(--haut) + var(--flou)); left: 12px; right: 12px; max-width: 456px; margin: 0 auto; box-shadow: 0 6px 24px rgba(10, 14, 24, .28); }
 
 /* Formulaire */
-#formulaire { scroll-margin-top: calc(var(--haut) + 10px); margin: 14px 12px 0; padding: 0 16px 16px; background: var(--carte); border-radius: 32px; }
+#formulaire { scroll-margin-top: calc(var(--haut) + 10px); margin: 12px 12px 0; padding: 0 16px 16px; background: var(--carte); border-radius: 32px; }
 .champ-montant { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 6px 0 4px; }
 .champ-montant input { width: 5ch; min-width: 0; text-align: right; border: 0; background: none; font-size: 58px; font-weight: 900; line-height: 1.2; letter-spacing: -.03em; font-variant-numeric: tabular-nums; padding: 0; border-bottom: 4px solid transparent; }
 .champ-montant input:focus { outline: none; border-bottom-color: var(--moi); }
@@ -103,7 +103,7 @@ h2 { font-size: 21px; font-weight: 900; line-height: 1.25; margin: 28px 4px 10px
 .puces::-webkit-scrollbar { display: none; }
 .puces button { flex: none; background: var(--fond); border-radius: 99px; padding: 9px 15px; font-size: 15px; font-weight: 700; }
 fieldset { border: 0; padding: 0; margin-top: 10px; min-width: 0; }
-legend, .intitule { font-size: 15px; font-weight: 700; color: var(--gris); padding: 0; margin: 0 4px 7px; display: block; }
+legend, .intitule { font-size: 15px; font-weight: 700; color: var(--gris); padding: 0; margin: 0 4px 5px; display: block; }
 .choix { display: flex; background: var(--fond); border-radius: 20px; padding: 4px; }
 .seg { flex: 1; position: relative; display: flex; }
 .choix label { flex: 1; position: relative; }
@@ -122,7 +122,7 @@ summary { color: var(--gris); font-weight: 700; font-size: 15px; padding: 12px 4
 .supprimer { width: 100%; min-height: 48px; margin-top: 6px; border-radius: 99px; color: var(--alerte); font-weight: 800; background: var(--alerte-fond); }
 
 /* Boutons principaux */
-.bas { position: sticky; z-index: 5; bottom: calc(59px + var(--pied)); margin: 0 -16px -16px; padding: 10px 16px 12px; background: var(--carte); border-radius: 0 0 28px 28px; }
+.bas { position: sticky; z-index: 5; bottom: calc(59px + var(--pied)); margin: 0 -16px -16px; padding: 10px 16px; background: linear-gradient(transparent, var(--carte) 10px); border-radius: 0 0 28px 28px; }
 #ecran .bas { bottom: 0; }
 #ecran #formulaire { margin: 0; }
 #ecran #formulaire .puces { display: none; }
