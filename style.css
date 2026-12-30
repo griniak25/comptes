@@ -1,9 +1,9 @@
-/* Nos comptes, v9 : style Brioche, couleurs selon la saison */
+/* Nos comptes, v10 : style Brioche, couleurs selon la saison */
 @font-face { font-family: Nunito; src: url(nunito.woff2) format("woff2"); font-weight: 200 1000; font-display: block; }
 
 /* Couleurs communes à toutes les saisons */
 :root {
-  --haut: env(safe-area-inset-top, 0px); --bas: env(safe-area-inset-bottom, 0px);
+  --haut: env(safe-area-inset-top, 0px); --bas: env(safe-area-inset-bottom, 0px); --flou: 0px; --pied: max(4px, calc(var(--bas) - 10px)); /* sous les onglets */
   --laura: #b23527; --laura-fond: #ffdccf; --alex: #17625f; --alex-fond: #cfeae3;
   --alerte: #96231c; --alerte-fond: #ffdcd3; --neuf: #cdeed3;
   --moi: var(--alex); --moi-fond: var(--alex-fond);
@@ -24,6 +24,14 @@
 :root[data-mode="sombre"][data-saison="ete"] { --fond: #0e2433; --carte: #18394e; --encre: #fff6d9; --gris: #a9c5cd; --trait: #33596e; --bandeau: #06131c; --accent: #ffd35c; --sur-accent: #13344b; --motif: url(motif-ete.svg); }
 :root[data-mode="sombre"][data-saison="automne"] { --fond: #28150c; --carte: #3e2417; --encre: #ffeedd; --gris: #d8b398; --trait: #66412c; --bandeau: #150a05; --accent: #f29a62; --sur-accent: #2b1209; --motif: url(motif-automne.svg); }
 
+/* Appli installée sur iPhone, iOS 26 :
+   - tant que la page est plus courte que l'écran, iOS arrête l'affichage au-dessus du bas (WebKit 301108) : on la rend toujours aussi haute que l'écran ;
+   - iOS floute environ 35 points sous l'heure : le contenu commence un peu plus bas. */
+@media (display-mode: standalone) {
+  html { min-height: min(100lvh, calc(100% + var(--haut))); }
+  @supports (-webkit-touch-callout: none) { :root { --flou: 14px; } }
+}
+
 * { box-sizing: border-box; margin: 0; }
 html { -webkit-text-size-adjust: 100%; background: var(--fond); }
 body { background: var(--fond); color: var(--encre); font: 500 16px/1.4 Nunito, ui-rounded, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -34,12 +42,12 @@ button { cursor: pointer; border: 0; background: none; }
 ::placeholder { color: var(--gris); opacity: 1; }
 :focus-visible { outline: 3px solid var(--moi); outline-offset: 2px; }
 [hidden] { display: none !important; }
-.page { max-width: 480px; margin: 0 auto; padding: var(--haut) 0 calc(84px + var(--bas)); }
+.page { max-width: 480px; margin: 0 auto; padding: calc(var(--haut) + var(--flou)) 0 calc(80px + var(--pied)); }
 .onglet > h1 { font-size: 30px; font-weight: 900; letter-spacing: -.02em; line-height: 1.2; padding: 18px 18px 12px; }
 #bilanContenu, #chargesContenu, #resultats, #recentes, #p-plus > :not(h1) { padding: 0 12px; }
 
 /* Barre d'onglets */
-.barre { position: fixed; z-index: 6; inset: auto 0 0; padding: 6px 6px calc(4px + var(--bas)); background: var(--carte); border-top: 1px solid var(--trait); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.barre { position: fixed; z-index: 6; inset: auto 0 0; padding: 6px 6px var(--pied); background: var(--carte); border-top: 1px solid var(--trait); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .barre button { padding: 0; display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 52px; border-radius: 18px; color: var(--gris); font-size: 12.5px; font-weight: 700; }
 .barre svg { width: 40px; height: 28px; padding: 2px 8px; border-radius: 99px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; box-sizing: border-box; overflow: visible; }
 .barre button[data-onglet="plus"] svg { stroke-width: 4; }
@@ -69,7 +77,7 @@ h2 { font-size: 21px; font-weight: 900; line-height: 1.25; margin: 28px 4px 10px
 .montant-du { position: relative; font-size: 44px; font-weight: 900; line-height: 1.12; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .sens { color: var(--gris); font-size: 16px; font-weight: 700; margin-top: 4px; }
 .pourquoi { text-decoration: underline; text-underline-offset: 3px; margin-left: 6px; }
-.solde-actions { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; }
+.solde-actions { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; }
 .mois-solde { display: flex; background: var(--carte); border-radius: 99px; padding: 3px; }
 .mois-solde button { color: var(--gris); font-size: 15px; font-weight: 800; padding: 7px 13px; border-radius: 99px; min-height: 40px; }
 .mois-solde button[aria-pressed="true"] { background: var(--encre); color: var(--fond); }
@@ -80,11 +88,11 @@ h2 { font-size: 21px; font-weight: 900; line-height: 1.25; margin: 28px 4px 10px
 .message.erreur { background: var(--alerte-fond); color: var(--alerte); }
 .message button { font-weight: 900; text-decoration: underline; text-underline-offset: 3px; padding: 8px 0; min-height: 40px; white-space: nowrap; }
 
-#app > .message { position: fixed; z-index: 7; top: calc(8px + var(--haut)); left: 12px; right: 12px; max-width: 456px; margin: 0 auto; box-shadow: 0 6px 24px rgba(10, 14, 24, .28); }
+#app > .message { position: fixed; z-index: 7; top: calc(8px + var(--haut) + var(--flou)); left: 12px; right: 12px; max-width: 456px; margin: 0 auto; box-shadow: 0 6px 24px rgba(10, 14, 24, .28); }
 
 /* Formulaire */
 #formulaire { scroll-margin-top: calc(var(--haut) + 10px); margin: 14px 12px 0; padding: 0 16px 16px; background: var(--carte); border-radius: 32px; }
-.champ-montant { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 10px 0 6px; }
+.champ-montant { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 6px 0 4px; }
 .champ-montant input { width: 5ch; min-width: 0; text-align: right; border: 0; background: none; font-size: 58px; font-weight: 900; line-height: 1.2; letter-spacing: -.03em; font-variant-numeric: tabular-nums; padding: 0; border-bottom: 4px solid transparent; }
 .champ-montant input:focus { outline: none; border-bottom-color: var(--moi); }
 .champ-montant input::placeholder { color: var(--trait); }
@@ -94,7 +102,7 @@ h2 { font-size: 21px; font-weight: 900; line-height: 1.25; margin: 28px 4px 10px
 .puces { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 10px -16px 0; padding: 2px 16px 4px; min-height: 46px; }
 .puces::-webkit-scrollbar { display: none; }
 .puces button { flex: none; background: var(--fond); border-radius: 99px; padding: 9px 15px; font-size: 15px; font-weight: 700; }
-fieldset { border: 0; padding: 0; margin-top: 12px; min-width: 0; }
+fieldset { border: 0; padding: 0; margin-top: 10px; min-width: 0; }
 legend, .intitule { font-size: 15px; font-weight: 700; color: var(--gris); padding: 0; margin: 0 4px 7px; display: block; }
 .choix { display: flex; background: var(--fond); border-radius: 20px; padding: 4px; }
 .seg { flex: 1; position: relative; display: flex; }
@@ -114,7 +122,7 @@ summary { color: var(--gris); font-weight: 700; font-size: 15px; padding: 12px 4
 .supprimer { width: 100%; min-height: 48px; margin-top: 6px; border-radius: 99px; color: var(--alerte); font-weight: 800; background: var(--alerte-fond); }
 
 /* Boutons principaux */
-.bas { position: sticky; z-index: 5; bottom: calc(63px + var(--bas)); margin: 0 -16px -16px; padding: 10px 16px 12px; background: var(--carte); border-radius: 0 0 28px 28px; }
+.bas { position: sticky; z-index: 5; bottom: calc(59px + var(--pied)); margin: 0 -16px -16px; padding: 10px 16px 12px; background: var(--carte); border-radius: 0 0 28px 28px; }
 #ecran .bas { bottom: 0; }
 #ecran #formulaire { margin: 0; }
 #ecran #formulaire .puces { display: none; }

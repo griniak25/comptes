@@ -1,6 +1,6 @@
 // Garde la page sur le téléphone : elle s'ouvre instantanément, même sans réseau.
 // À chaque modification, changer la version ici et en tête de index.html, style.css et app.js : les téléphones se mettent à jour à l'ouverture suivante.
-const VERSION = 'v9';
+const VERSION = 'v10';
 const FICHIERS = ['./', 'index.html', 'style.css', 'app.js', 'saison.js', 'nunito.woff2', 'motif-hiver.svg', 'motif-printemps.svg', 'motif-ete.svg', 'motif-automne.svg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png'];
 const CACHE = 'comptes-' + VERSION;
 
